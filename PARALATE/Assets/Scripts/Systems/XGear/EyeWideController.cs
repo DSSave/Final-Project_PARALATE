@@ -158,7 +158,8 @@ public class EyeWideController : MonoBehaviour
         float zoomFactor = Mathf.Clamp(eyeCamera.Lens.FieldOfView / defaultFov, 0.2f, 1.25f);
 
         // CameraLook (เมาส์ขยับ / right stick) ค่าที่ได้เป็นองศาแล้ว
-        Vector2 delta = PlayerControls.ReadLook(mouseSensitivity * zoomFactor, 120f * zoomFactor, playerInput);
+        float sens = zoomFactor * LookSensitivity.Normal; // ตัวคูณความไวที่ผู้เล่นตั้ง (Esc > Setting)
+        Vector2 delta = PlayerControls.ReadLook(mouseSensitivity * sens, 120f * sens, playerInput);
 
         yaw += delta.x;
 

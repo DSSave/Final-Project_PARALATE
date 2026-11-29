@@ -11,7 +11,7 @@ using UnityEngine.UI;
 ///   X-Gear    : ซ้าย = รูป X-Gear (คงที่) + คำอธิบาย / ขวา = ชิป Active, Passive, Map ที่มี
 ///   Logs      : แท็บ Log = Memo กดหัวข้อเพื่อเปิดอ่าน (GameLog / Resources/Logs)
 ///               แท็บ Command = สูตรลูกศรของไอเทมที่เคยเก็บแล้ว (CommandBook)
-///   Setting   : Fullscreen + เสียง Main / Music / SFX + ภาพ Film Grain / Distortion (ScreenFx)
+///   Setting   : Fullscreen + เสียง Main / Music / SFX + ภาพ Game Filters (ScreenFx) + ความไวเมาส์ปกติ / เล็ง-ซูม (LookSensitivity)
 ///   Exit      : ถามยืนยัน Yes / No
 ///
 /// หน้าตาอยู่ใน Prefab Resources/UI/PauseMenu (PauseMenuView) ซึ่งวางซ้อนอยู่ใน Prefab MainHUD ด้วย
@@ -204,15 +204,18 @@ public class PauseMenuUI : MonoBehaviour
         BindVolume(view.sfxSlider, value => AudioManager.Instance?.SetSfxVolume(value));
 
         // ฟิลเตอร์ภาพ (บันทึกใน PlayerPrefs ทันที ผ่าน ScreenFx)
-        BindVolume(view.grainSlider, value => ScreenFx.GrainScale = value);
-        if (view.distortionButton != null)
+        if (view.filtersButton != null)
         {
-            view.distortionButton.onClick.AddListener(() =>
+            view.filtersButton.onClick.AddListener(() =>
             {
-                ScreenFx.DistortionEnabled = !ScreenFx.DistortionEnabled;
-                if (view.distortionMark != null) view.distortionMark.text = ScreenFx.DistortionEnabled ? "X" : string.Empty;
+                ScreenFx.FiltersEnabled = !ScreenFx.FiltersEnabled;
+                if (view.filtersMark != null) view.filtersMark.text = ScreenFx.FiltersEnabled ? "X" : string.Empty;
             });
         }
+
+        // ความไวเมาส์ (บันทึกใน PlayerPrefs ทันที ผ่าน LookSensitivity)
+        BindVolume(view.lookSensitivitySlider, value => { LookSensitivity.Normal = value; ShowSensitivity(view.lookSensitivityValue, LookSensitivity.Normal); });
+        BindVolume(view.zoomSensitivitySlider, value => { LookSensitivity.Zoom = value; ShowSensitivity(view.zoomSensitivityValue, LookSensitivity.Zoom); });
 
         if (view.exitYes != null) view.exitYes.onClick.AddListener(ExitToMainMenu);
         if (view.exitNo != null) view.exitNo.onClick.AddListener(() => SelectPage(Page.Inventory));
@@ -920,10 +923,21 @@ public class PauseMenuUI : MonoBehaviour
         if (view.audioNote != null)
             view.audioNote.SetActive(!hasAudio);
 
-        if (view.grainSlider != null)
-            view.grainSlider.SetValueWithoutNotify(ScreenFx.GrainScale);
-        if (view.distortionMark != null)
-            view.distortionMark.text = ScreenFx.DistortionEnabled ? "X" : string.Empty;
+        if (view.filtersMark != null)
+            view.filtersMark.text = ScreenFx.FiltersEnabled ? "X" : string.Empty;
+
+        if (view.lookSensitivitySlider != null)
+            view.lookSensitivitySlider.SetValueWithoutNotify(LookSensitivity.Normal);
+        if (view.zoomSensitivitySlider != null)
+            view.zoomSensitivitySlider.SetValueWithoutNotify(LookSensitivity.Zoom);
+        ShowSensitivity(view.lookSensitivityValue, LookSensitivity.Normal);
+        ShowSensitivity(view.zoomSensitivityValue, LookSensitivity.Zoom);
+    }
+
+    private static void ShowSensitivity(TMPro.TMP_Text text, float value)
+    {
+        if (text != null)
+            text.text = value.ToString("0.00") + "x";
     }
 
     // ------------------------------------------------------------ Exit

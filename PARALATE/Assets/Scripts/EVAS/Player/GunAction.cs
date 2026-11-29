@@ -880,7 +880,8 @@ public class GunAction : MonoBehaviour
             return;
 
         // CameraLook ใน PlayerInput.inputactions (เมาส์ขยับ / right stick) ค่าที่ได้เป็นองศาแล้ว
-        Vector2 lookDelta = PlayerControls.ReadLook(firstPersonMouseSensitivity, 90f);
+        float sens = LookSensitivity.Zoom; // ตัวคูณความไวตอนซูม (Esc > Setting)
+        Vector2 lookDelta = PlayerControls.ReadLook(firstPersonMouseSensitivity * sens, 90f * sens);
         firstPersonYaw += lookDelta.x;
         firstPersonPitch = Mathf.Clamp(
             firstPersonPitch - lookDelta.y,

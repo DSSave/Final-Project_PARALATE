@@ -5,12 +5,11 @@ using UnityEngine;
 ///   ScreenFx.Pulse(0.6f, 1.5f)  → แรงขึ้นชั่วครู่แล้วจางกลับ (เช่นตอนโดนเห็น / โดนยิง)
 ///   ScreenFx.SetBoost(0..1)     → แรงขึ้นค้างไว้ (เช่นผูกกับ LevelParanoia) เรียก SetBoost(0) เพื่อเลิก
 ///   ปริมาณที่เพิ่มต่อ Boost 1 ตั้งที่ Volume > Paralate Screen FX > Boost
-///   ผู้เล่น: GrainScale (0–1) / DistortionEnabled บันทึกใน PlayerPrefs คูณทับค่าใน Volume (ไม่เกินที่ตั้งไว้)
+///   ผู้เล่น (Esc > Setting > Screen): FiltersEnabled = เปิด/ปิดฟิลเตอร์ทั้งหมด บันทึกใน PlayerPrefs
 /// </summary>
 public static class ScreenFx
 {
-    private const string PrefGrain = "ScreenFx_GrainScale";
-    private const string PrefDistortion = "ScreenFx_Distortion";
+    private const string PrefFilters = "ScreenFx_Enabled";
 
     private static float boost;
     private static float pulsePeak;
@@ -54,29 +53,16 @@ public static class ScreenFx
     public static float CurrentBoost => Mathf.Max(boost, CurrentPulse);
 
     // อ่าน PlayerPrefs ครั้งเดียวแล้วจำไว้ (Renderer Feature อ่านทุกเฟรม)
-    private static float? grainScale;
-    private static bool? distortionEnabled;
+    private static bool? filtersEnabled;
 
-    /// <summary>ผู้เล่นตั้งความแรง Grain (0–1, ค่าเริ่ม 1)</summary>
-    public static float GrainScale
+    /// <summary>ผู้เล่นเปิด/ปิดฟิลเตอร์ภาพทั้งหมด (ปิด = ไม่วาด Pass ของ ParalateScreenFxFeature เลย ภาพปกติของ URP)</summary>
+    public static bool FiltersEnabled
     {
-        get => grainScale ??= PlayerPrefs.GetFloat(PrefGrain, 1f);
+        get => filtersEnabled ??= PlayerPrefs.GetInt(PrefFilters, 1) == 1;
         set
         {
-            grainScale = Mathf.Clamp01(value);
-            PlayerPrefs.SetFloat(PrefGrain, grainScale.Value);
-            PlayerPrefs.Save();
-        }
-    }
-
-    /// <summary>ผู้เล่นเปิด/ปิดภาพบิดเบี้ยว (คลื่น เส้นกระตุก โค้งขอบ) สำหรับคนเมาภาพ</summary>
-    public static bool DistortionEnabled
-    {
-        get => distortionEnabled ??= PlayerPrefs.GetInt(PrefDistortion, 1) == 1;
-        set
-        {
-            distortionEnabled = value;
-            PlayerPrefs.SetInt(PrefDistortion, value ? 1 : 0);
+            filtersEnabled = value;
+            PlayerPrefs.SetInt(PrefFilters, value ? 1 : 0);
             PlayerPrefs.Save();
         }
     }

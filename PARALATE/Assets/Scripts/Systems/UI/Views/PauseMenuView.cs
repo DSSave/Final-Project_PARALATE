@@ -79,11 +79,15 @@ public class PauseMenuView : MonoBehaviour
     public Slider sfxSlider;
     [Tooltip("ข้อความเตือนตอนไม่มี AudioManager (เริ่มเล่นจากด่านโดยตรง)")]
     public GameObject audioNote;
-    [Tooltip("ความแรง Grain ของฟิลเตอร์ภาพ 0–1 (คูณค่าใน Volume, ScreenFx.GrainScale)")]
-    public Slider grainSlider;
-    [Tooltip("ปุ่มเปิด/ปิดภาพบิดเบี้ยว (ScreenFx.DistortionEnabled)")]
-    public Button distortionButton;
-    public TextMeshProUGUI distortionMark;
+    [Tooltip("ปุ่มเปิด/ปิดฟิลเตอร์ภาพทั้งหมด (ScreenFx.FiltersEnabled)")]
+    public Button filtersButton;
+    public TextMeshProUGUI filtersMark;
+    [Tooltip("ความไวเมาส์ตอนหมุนกล้องปกติ (ตัวคูณ LookSensitivity.Normal)")]
+    public Slider lookSensitivitySlider;
+    public TextMeshProUGUI lookSensitivityValue;
+    [Tooltip("ความไวเมาส์ตอนเล็งไหล่ / ซูมสโคป (ตัวคูณ LookSensitivity.Zoom)")]
+    public Slider zoomSensitivitySlider;
+    public TextMeshProUGUI zoomSensitivityValue;
 
     [Header("Exit")]
     public Button exitYes;
@@ -449,10 +453,40 @@ public class PauseMenuView : MonoBehaviour
         view.audioNote = note.gameObject;
 
         BuildScreenRows(view, page, -430f);
+        BuildSensitivityRows(view, page, 600f, -90f);
     }
 
     /// <summary>
-    /// แถวตั้งค่าภาพ (Film Grain / Screen Distortion) — แยกออกมาให้เติมลง Prefab ที่ผู้ใช้แก้แล้วได้โดยไม่ต้อง Rebuild ทั้งหน้า
+    /// แถวความไวเมาส์ (ปกติ / เล็ง-ซูม) คอลัมน์ขวาของหน้า Setting — แยกออกมาให้เติมลง Prefab ที่ผู้ใช้แก้แล้วได้
+    /// left / top = ตำแหน่งหัวข้อ (นับจากมุมซ้ายบนของหน้า) ค่าสไลเดอร์ = ตัวคูณ LookSensitivity.Min..Max
+    /// </summary>
+    public static void BuildSensitivityRows(PauseMenuView view, Transform page, float left, float top)
+    {
+        TextMeshProUGUI header = UIBuilder.Text("SensitivityHeader", page, "Mouse Sensitivity", 26f);
+        UIBuilder.Place(header.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(left, top), new Vector2(320f, 44f));
+
+        view.lookSensitivitySlider = SensitivityRow(page, "LookSensitivity", "Normal", left, top - 60f, out view.lookSensitivityValue);
+        view.zoomSensitivitySlider = SensitivityRow(page, "ZoomSensitivity", "Aim / Zoom", left, top - 120f, out view.zoomSensitivityValue);
+    }
+
+    private static Slider SensitivityRow(Transform page, string id, string label, float left, float y, out TextMeshProUGUI valueText)
+    {
+        TextMeshProUGUI text = UIBuilder.Text(id + "Label", page, label, 24f);
+        UIBuilder.Place(text.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(left + 20f, y), new Vector2(150f, 40f));
+
+        Slider slider = UIBuilder.Slider(id + "Slider", page, 1f, null);
+        slider.minValue = LookSensitivity.Min;
+        slider.maxValue = LookSensitivity.Max;
+        slider.SetValueWithoutNotify(1f);
+        UIBuilder.Place((RectTransform)slider.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(left + 170f, y), new Vector2(240f, 40f));
+
+        valueText = UIBuilder.Text(id + "Value", page, "1.00x", 22f, TextAlignmentOptions.MidlineLeft, UIBuilder.MutedText);
+        UIBuilder.Place(valueText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(left + 420f, y), new Vector2(80f, 40f));
+        return slider;
+    }
+
+    /// <summary>
+    /// แถวตั้งค่าภาพ (Game Filters) — แยกออกมาให้เติมลง Prefab ที่ผู้ใช้แก้แล้วได้โดยไม่ต้อง Rebuild ทั้งหน้า
     /// top = ตำแหน่ง y ของหัวข้อ "Screen" (นับจากขอบบนของหน้า)
     /// </summary>
     public static void BuildScreenRows(PauseMenuView view, Transform page, float top)
@@ -460,14 +494,18 @@ public class PauseMenuView : MonoBehaviour
         TextMeshProUGUI screenHeader = UIBuilder.Text("ScreenHeader", page, "Screen", 26f);
         UIBuilder.Place(screenHeader.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, top), new Vector2(220f, 44f));
 
-        view.grainSlider = VolumeRow(page, "Film Grain", top - 60f);
-        view.grainSlider.name = "GrainSlider";
+        view.filtersButton = ToggleRow(page, "Filters", "Game Filters", top - 60f, out view.filtersMark);
+    }
 
-        TextMeshProUGUI distortionLabel = UIBuilder.Text("DistortionLabel", page, "Distortion", 24f);
-        UIBuilder.Place(distortionLabel.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, top - 120f), new Vector2(160f, 40f));
-        view.distortionButton = UIBuilder.Button("DistortionCheck", page, "X", null, 26f, new Color(1f, 1f, 1f, 0.18f));
-        UIBuilder.Place((RectTransform)view.distortionButton.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(180f, top - 120f), new Vector2(40f, 40f));
-        view.distortionMark = UIBuilder.LabelOf(view.distortionButton);
+    /// <summary>แถวปุ่มติ๊ก (ป้ายชื่อ + ปุ่ม X) ชื่อวัตถุ: {id}Label / {id}Check</summary>
+    public static Button ToggleRow(Transform page, string id, string label, float y, out TextMeshProUGUI mark)
+    {
+        TextMeshProUGUI text = UIBuilder.Text(id + "Label", page, label, 24f);
+        UIBuilder.Place(text.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, y), new Vector2(160f, 40f));
+        Button button = UIBuilder.Button(id + "Check", page, "X", null, 26f, new Color(1f, 1f, 1f, 0.18f));
+        UIBuilder.Place((RectTransform)button.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(180f, y), new Vector2(40f, 40f));
+        mark = UIBuilder.LabelOf(button);
+        return button;
     }
 
     private static Slider VolumeRow(Transform page, string label, float y)

@@ -11,6 +11,8 @@ Unity 6000.5 · URP 17.5 (ย้ายจาก HDRP แล้ว) · Cinemachin
 - เสียงทุกไฟล์ต้องเป็น **CC0 มีเครดิต และห้ามสังเคราะห์เสียงเองทุกกรณี** — ลงเครดิตใน `Assets/Resources/Audio/CREDITS.md`
 - ปุ่มทดสอบ L / [ / ] ใน `PlayTestHotKeys.cs` ห้ามแก้จนกว่าจะสั่ง
 - ทางแยก session: session นี้ (Code & System) ดูแลโค้ดและระบบ ส่วน Art / Level Design / ผังแมพ อยู่อีก session — งานที่ต้องแก้โค้ดจากฝั่ง Design ให้จดเป็นรายการส่งมาฝั่ง Code
+- **กล้องใหม่ทุกตัวต้องเป็น CinemachineCamera** (คุมด้วย Priority / Blend ของ Brain) ห้าม Hardcode ตำแหน่ง/หมุน `Camera` เอง; ค่ามุม/ระยะต้องเป็นช่องปรับใน Inspector หรือ Asset
+- **ฟีเจอร์ใหม่ต้องต่อกับระบบเดิม ไม่สร้างระบบซ้ำ** เพื่อให้ Refactor ง่ายในอนาคต: ใช้ Interface/ช่องทางที่มีอยู่ก่อน (เช่น `IShootable`, `NoiseEmitterSystem`, `AlertState`, `SfxLibrary`, `SceneLoader`/SpawnPoint, ItemData, View+Prefab) ถ้าจำเป็นต้องมีของใหม่ ให้เป็นจุดขยายที่ระบบเดิมเรียกใช้ได้ และเขียนคอมเมนต์ว่าเชื่อมกับอะไร
 
 ## ตรวจงาน
 
@@ -40,8 +42,12 @@ Unity 6000.5 · URP 17.5 (ย้ายจาก HDRP แล้ว) · Cinemachin
     `GunAction.aimStyle` Auto: Sniper = ซูมบุคคลที่หนึ่ง / USP, AK = เล็งไหล่แบบ RE4 (เฉพาะ Scene ที่มี TPS rig)
 - **ศัตรู**: AlertState (Neutral → Suspicious → Alert → Chasing → Return), RoomZone เรียกกำลังเสริมในห้อง, SecurityCamera มีจุดบอดใต้กล้องและเป็น "ตา" ส่งตำแหน่งให้ศัตรูที่ถูกเรียก
   - SecurityCamera ยิงพังได้ (`maxHealth` 10, ผ่าน `IShootable` ที่ GunAction เช็กต่อจาก EnemyHealth)
+  - การมองของศัตรูถูกบังด้วยเลเยอร์ `Obstacle` เท่านั้น → กระจก/ตาข่าย = Collider ทึบเลเยอร์อื่น (ตาข่ายที่ยิงทะลุได้ใช้ `Ignore Raycast`)
+  - `BreakableGlass` (Prefab `Prefabs/GameInteract/GlassPane`): ยิง `shotsToBreak` นัดแตก → เสียง `glass_break` + Noise `GlassBreak` → `AlertState.RaiseToSuspicious` (ไม่ข้ามไป Alert)
+    Noise ประเภทใหม่ที่ต้องการผลแบบนี้ให้ติ๊ก `forceSuspicious` ใน NoiseSetting ของ EnemyNoiseSensor
   - Paranoid 2 ชั้น: รายตัว (`AlertState.paranoidLevel`) + ทั้งด่าน (`LevelParanoia`, ค่าใน `Resources/ParanoiaSettings.asset`) ทั้งด่านเริ่ม 0 ทุกครั้งที่โหลดฉาก
 - **Input**: `PlayerInput.inputactions` map "Player" อ่านผ่าน `PlayerControls`
+  - ความไวเมาส์: `LookSensitivity.Normal` (กล้อง TPS / ThirdPersonFollow / Eye Wide) และ `.Zoom` (เล็งไหล่ / สโคป) เป็นตัวคูณค่าใน Inspector ตั้งใน Esc > Setting > Mouse Sensitivity (PlayerPrefs) กล้องใหม่ที่ใช้ `PlayerControls.ReadLook` ต้องคูณค่านี้
 - **UI**: ผู้ใช้ต้องปรับหน้าตาใน Editor ได้เสมอ → หน้าต่างใหม่ให้ทำเป็น View + Prefab ใน `Assets/Resources/UI/`
   - View (`Systems/UI/Views/*View.cs`) = ช่องอ้างอิงปุ่ม/ข้อความ + `BuildDefault()` หน้าตาเริ่มต้น; สคริปต์การทำงานเรียก `UIPrefabs.Spawn` แล้วเติมข้อมูล/ผูกปุ่ม
   - รายการที่ซ้ำใช้ Template (วัตถุที่ปิดไว้ใน Prefab) + `UIPrefabs.Clone`
@@ -52,7 +58,7 @@ Unity 6000.5 · URP 17.5 (ย้ายจาก HDRP แล้ว) · Cinemachin
 - **Main Menu**: ปุ่ม Load Game เปิด `LoadGamePanel` (Prefab SaveSlots + SaveLoadUI mainMenuMode) ใน Scene MainMenu
 - **ฟิลเตอร์ภาพทั้งเกม** (`Systems/Rendering/`): `ParalateScreenFxFeature` (Renderer Feature ใน Renderer Asset) + Volume Component `ParalateScreenFx` (Grain / Distort / สี / PS1 / Scanline / Vignette / Boost) Shader `Hidden/Paralate/ScreenFx`
   - ค่าทั้งเกมอยู่ที่ `Assets/DefaultVolumeProfile.asset` > Paralate Screen FX; เฉพาะห้องใช้ Local Volume
-  - โค้ด: `ScreenFx.Pulse(amount, seconds)` / `ScreenFx.SetBoost(0..1)`; ค่าผู้เล่น `ScreenFx.GrainScale` / `DistortionEnabled` (PlayerPrefs, ปรับใน Esc > Setting > Screen)
+  - โค้ด: `ScreenFx.Pulse(amount, seconds)` / `ScreenFx.SetBoost(0..1)`; ค่าผู้เล่น `ScreenFx.FiltersEnabled` (ปิด = ไม่วาดฟิลเตอร์เลย, PlayerPrefs, ปุ่ม Game Filters ใน Esc > Setting > Screen)
   - กล้องที่เรนเดอร์ลง RenderTexture (Minimap) ไม่โดนฟิลเตอร์; `PS1SignalisURP.shader` เก่าไม่ได้ใช้แล้ว
   - ค่าปัจจุบัน: PSX แบบ King's Field (240 เส้น, 32 ระดับสี, Dither 0.7, ไม่มี Grain/Distort)
 - **Shader Material `Paralate/PSX Lit`** (`ArtAssets/Shader/PSXLit.shader`): Vertex Snap, Affine UV, แสงต่อ Vertex (Forward), Fog, เงาแสงหลัก
@@ -60,6 +66,9 @@ Unity 6000.5 · URP 17.5 (ย้ายจาก HDRP แล้ว) · Cinemachin
   - แปลง Material: Tools > Paralate > PSX > Convert Selected Materials / ตัวอย่าง `ArtAssets/Material/PSX_Example.mat`
   - ไม่รับ Lightmap (ใช้ Ambient/Light Probe แทน); ถ้าเปลี่ยน Renderer เป็น Forward+ แสงเสริมจะหาย
 - **เสียง**: `SfxLibrary.Play("ชื่อไฟล์")` จาก `Assets/Resources/Audio/SFX` (ชื่อ `_1.._12` สุ่มอัตโนมัติ, ปรับดังเบาที่ Trims)
+  - ปืน: ช่อง Fire Sound ว่าง = สุ่ม `shot_<usp|ak47|sniper>_N` จากคลัง; ตอนนี้ทุกกระบอกใส่คลิปใน Prefab (USP = ShotUSP2 เดิม) ความดังปรับที่ Fire / Reload / Equip Volume ของปืน (คลิปจาก ArtAssets ไม่ผ่าน MasterVolume)
+  - `SfxLibrary.MasterVolume` 0.35 · USP ใช้ `usp_reload` / `usp_draw` จากคลัง (ใส่ Inspector ตรงๆ ก็โดน Trims)
+  - ตอนปิดเกม/ออก Play Mode `SfxLibrary` ไม่เล่นเสียง (กัน Error "objects were not cleaned up" จากหน้าต่างที่ปิดใน OnDisable)
 - **Scene**: ชื่อ Scene ตั้งใน `Assets/Resources/SceneFlow.asset`; `SceneLoader` เลือก Scene ใน Inspector
 - **Logs/Memo**: ScriptableObject ใน `Assets/Resources/Logs` (Paralate/Log Entry), ปลดล็อกด้วย `LogUnlockTrigger` หรือ `GameLog.Unlock(id)`
 - **Keycard**: เลขระดับ Lv.1+ (บัตรไม่หมด) ใช้กับ HingedDoor / ประตูล็อก
@@ -69,7 +78,10 @@ Unity 6000.5 · URP 17.5 (ย้ายจาก HDRP แล้ว) · Cinemachin
   - CommandKind: Weapon = เปลี่ยนปืนในช่อง Weapon / Consumable = ใช้ทันที / XGearChip = ใส่ Active Chip เข้าช่อง X-Gear
 - **WeaponWheel**: Tab + ลูกกลิ้ง (บนลงล่าง) X-Gear / Weapon / Knife / Unarmed — HUD ซ่อนเอง ขึ้นตอนกด Tab และค้าง 1 วิหลังเปลี่ยน
   - Weapon: ปืนชิ้นแรกที่เก็บได้เข้าช่องเอง เปลี่ยนด้วย Command ไม่มี Cooldown ไม่หายตอนหมดแม็ก รีโหลดจากกระสุนในกระเป๋า (ติดตัวข้ามด่าน `Weapon_Equipped`)
-  - Knife ติดตัวตั้งแต่เริ่ม (`PickupSystem.knifePrefab` บน Player.prefab) คลิกซ้ายฟันตรงหน้า หยุดเดินระหว่างฟัน (Trigger `KnifeSlash`)
+  - Knife ติดตัวตั้งแต่เริ่ม (`PickupSystem.knifePrefab` บน Player.prefab) คลิกซ้ายฟันตรงหน้า หยุดเดินระหว่างฟัน
+  - คอมโบมีด: `KnifeAction.comboSteps` (ค่าเริ่ม 3 ท่า: State, Damage, Duration, Hit Delay, Input Window, Reach) กดระหว่างท่า = ต่อท่าถัดไป
+    แอนิเมชัน CrossFade ตามชื่อ State `KnifeSlash1..3` ใน PlayerAnim (ตอนนี้ Placeholder = Stand To Cover) สร้าง/เติมที่ Tools > Paralate > Animation > Setup Knife Combo States
+    ใส่คลิปจริง = เปลี่ยน Motion ของ State แล้วปรับ Duration/Hit Delay ใน Knife.prefab; Event `OnComboStep` / `OnComboHit` สำหรับ VFX/เสียงเพิ่ม
   - คลิกขวาหันตามเมาส์ได้เฉพาะตอนถือปืน (มือเปล่า/มีดไม่หัน)
 - **อนิเมชั่นผู้เล่น** (`PlayerAnim.controller`): Idle / Walk / Sneak / CrouchIdle / WallHug / Run (Blend `RunBlend` SlowRun→FastRun, `isRun`) / Climb (speed = `ClimbSpeed`)
   - ปีนบันได: ตำแหน่งคำนวณจาก `Ladder` (Collider ทึบของบันได) ทุกเฟรม — ปรับ `standDistance` / `lateralOffset` / `topReachOffset` ที่ Ladder (เลือกแล้วเห็นเส้นเหลือง)
@@ -86,8 +98,6 @@ Unity 6000.5 · URP 17.5 (ย้ายจาก HDRP แล้ว) · Cinemachin
 
 ## Art & Level Design
 
-- ผังแมพ draft v1: https://claude.ai/artifact/T4qyZ61V6wZXps11FuicK4
-  สถานีรถไฟใต้ดินร้าง → คลังบริษัทเก่า → บริษัทใหม่ (ลง B3 แล็บลับ แล้ว Lockdown หนีขึ้นลานเฮลิคอปเตอร์ดาดฟ้า), Keycard Lv.1–4 คุมลำดับ
 - Texture: prop เล็ก 128–256, ตัวละคร/ผิวใหญ่ 512, ตั้งที่ Max Size ใน Import Settings (ไม่ย่อไฟล์ต้นฉบับ), รักษา texel density ให้เท่ากันทั้งฉาก, ลุค PS1 ใช้ Filter Point
 - ฟอนต์ UI: IBM Plex Mono, IBM Plex Sans Thai, Orbitron
 - Minimap: ตอนนี้ใช้กล้องมุมบนจัดตามกล่อง `MapArea` ของแต่ละโซน — แผนเดิม (ภาพ 2D bake ต่อชั้น) ทำหลังแมพเสร็จ

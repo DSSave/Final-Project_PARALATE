@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.AI;
 
 [RequireComponent(typeof(NavMeshAgent))]
@@ -17,6 +17,8 @@ public class EnemyNoiseSensor : MonoBehaviour, INoiseListener
     [SerializeField] private NoiseSetting whistlingSetting = new NoiseSetting(2, 2f);
     [SerializeField] private NoiseSetting throwingSetting = new NoiseSetting(2, 2f);
     [SerializeField] private NoiseSetting bulletHitWallSetting = new NoiseSetting(2, 4f);
+    [Tooltip("กระจกแตก: Priority สูงกว่าเสียงกระสุนกระทบผนัง (เสียงกระทบที่ตามมาเฟรมเดียวกันจะไม่ทับ) และบังคับขึ้น Suspicious")]
+    [SerializeField] private NoiseSetting glassBreakSetting = new NoiseSetting(5, 0f, true);
 
     private float memoryTimer = 0f;
     private bool isInvestigating = false;
@@ -65,7 +67,11 @@ public class EnemyNoiseSensor : MonoBehaviour, INoiseListener
 
             if (alertState != null)
             {
-                alertState.AddSuspiciousPoint(hit.position, GetAlertPoints(noise.NoiseType));
+                NoiseSetting setting = GetSetting(noise.NoiseType);
+                if (setting.forceSuspicious)
+                    alertState.RaiseToSuspicious(hit.position); // ขึ้น Suspicious ทันที ไม่ข้ามไป Alert
+                else
+                    alertState.AddSuspiciousPoint(hit.position, setting.alertPoints);
             }
             else
             {
@@ -79,10 +85,14 @@ public class EnemyNoiseSensor : MonoBehaviour, INoiseListener
     {
         public int priority;
         public float alertPoints;
-        public NoiseSetting(int priority, float alertPoints)
+        [Tooltip("ได้ยินแล้วขึ้น Suspicious ทันที (ไม่ใช้แต้ม ไม่ข้ามไป Alert) — ศัตรูที่ Alert อยู่แล้วไม่ลดระดับ")]
+        public bool forceSuspicious;
+
+        public NoiseSetting(int priority, float alertPoints, bool forceSuspicious = false)
         {
             this.priority = priority;
             this.alertPoints = alertPoints;
+            this.forceSuspicious = forceSuspicious;
         }
     }
     private NoiseSetting GetSetting(NoiseType type)
@@ -95,6 +105,7 @@ public class EnemyNoiseSensor : MonoBehaviour, INoiseListener
             NoiseType.Whistling => whistlingSetting,
             NoiseType.Throwing => throwingSetting,
             NoiseType.Walking => walkingSetting,
+            NoiseType.GlassBreak => glassBreakSetting,
             _ => default
         };
     }

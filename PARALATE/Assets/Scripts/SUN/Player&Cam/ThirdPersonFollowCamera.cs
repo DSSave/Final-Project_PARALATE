@@ -155,7 +155,8 @@ public class ThirdPersonFollowCamera : MonoBehaviour
         }
 
         // CameraLook ใน PlayerInput.inputactions (เมาส์ขยับ / right stick) ค่าที่ได้เป็นองศาแล้ว
-        Vector2 look = PlayerControls.ReadLook(mouseSensitivity, gamepadSensitivity, playerInput);
+        float sens = LookSensitivity.Normal; // ตัวคูณความไวที่ผู้เล่นตั้ง (Esc > Setting)
+        Vector2 look = PlayerControls.ReadLook(mouseSensitivity * sens, gamepadSensitivity * sens, playerInput);
 
         currentYaw += look.x;
         currentPitch = Mathf.Clamp(currentPitch + (invertY ? look.y : -look.y), minPitch, maxPitch);

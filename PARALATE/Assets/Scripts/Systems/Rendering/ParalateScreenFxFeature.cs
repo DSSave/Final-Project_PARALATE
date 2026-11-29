@@ -98,13 +98,13 @@ public class ParalateScreenFxFeature : ScriptableRendererFeature
             material = mat;
 
             float master = fx.masterIntensity.value;
-            if (master <= 0f)
+            if (master <= 0f || !ScreenFx.FiltersEnabled) // ผู้เล่นปิดฟิลเตอร์ใน Esc > Setting
                 return false;
 
             float boost = ScreenFx.CurrentBoost;
-            float distort = ScreenFx.DistortionEnabled ? master : 0f;
+            float distort = master;
 
-            float grain = (fx.grainIntensity.value + fx.boostGrain.value * boost) * master * ScreenFx.GrainScale;
+            float grain = (fx.grainIntensity.value + fx.boostGrain.value * boost) * master;
             float wave = (fx.waveAmplitude.value + fx.boostWave.value * boost) * distort;
             float warp = fx.edgeWarp.value * distort;
             float jitter = Mathf.Clamp01(fx.jitterChance.value + fx.boostJitter.value * boost) * distort;

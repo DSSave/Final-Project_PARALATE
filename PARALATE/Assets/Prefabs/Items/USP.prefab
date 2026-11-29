@@ -228,7 +228,6 @@ MonoBehaviour:
   reloadDuration: 4
   reloadMovementSpeedMultiplier: 0.8
   autoReloadWhenEmpty: 0
-  commandCooldown: 20
   crosshairUI: {fileID: 0}
   isHeld: 0
   showDebugLine: 1
@@ -251,10 +250,10 @@ MonoBehaviour:
   minFirstPersonPitch: -70
   maxFirstPersonPitch: 70
   fireSound: {fileID: 8300000, guid: 7d4a9fc1690f5cf4fa51d96806a8623a, type: 3}
-  reloadStartSound: {fileID: 0}
+  reloadStartSound: {fileID: 8300000, guid: 1695bbeebffd3d1498018cd76ed166a8, type: 3}
   reloadFinishSound: {fileID: 0}
-  equipSound: {fileID: 8300000, guid: 9fbbe7c9918b46647bc423203d91c749, type: 3}
-  fireVolume: 1
+  equipSound: {fileID: 8300000, guid: 9f624333c7b862a4bb35d153db43205f, type: 3}
+  fireVolume: 0.36
   reloadVolume: 1
   equipVolume: 1
   randomizePitch: 1

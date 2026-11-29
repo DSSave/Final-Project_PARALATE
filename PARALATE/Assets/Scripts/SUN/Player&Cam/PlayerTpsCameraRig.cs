@@ -232,7 +232,9 @@ public class PlayerTpsCameraRig : MonoBehaviour
             return;
         }
 
-        Vector2 look = PlayerControls.ReadLook(mouseSensitivity, gamepadSensitivity, playerInput);
+        // ตัวคูณความไวที่ผู้เล่นตั้ง (Esc > Setting) — กล้องปกติ
+        float sens = LookSensitivity.Normal;
+        Vector2 look = PlayerControls.ReadLook(mouseSensitivity * sens, gamepadSensitivity * sens, playerInput);
         orbital.HorizontalAxis.Value = WrapAngle(orbital.HorizontalAxis.Value + look.x);
 
         Vector2 range = orbital.VerticalAxis.Range;
@@ -328,7 +330,7 @@ public class PlayerTpsCameraRig : MonoBehaviour
     private void UpdateAimLook()
     {
         Vector2 look = Application.isFocused
-            ? PlayerControls.ReadLook(aimMouseSensitivity, aimGamepadSensitivity, playerInput)
+            ? PlayerControls.ReadLook(aimMouseSensitivity * LookSensitivity.Zoom, aimGamepadSensitivity * LookSensitivity.Zoom, playerInput) // ความไวตอนเล็ง (Esc > Setting)
             : Vector2.zero;
 
         aimYaw = WrapAngle(aimYaw + look.x);
