@@ -396,3 +396,33 @@
 [2026-11-25T12:27:41.705Z] [INFO] log Shutdown request received from client editor-30204-y46tnv
 [2026-11-25T12:27:41.707Z] [INFO] log Unity client requested immediate shutdown - shutting down now, reason: Shutdown requested by client
 [2026-11-25T12:27:41.708Z] [INFO] log Shutdown: Initiating graceful shutdown: Shutdown requested by client
+[2026-11-29T16:59:52.803Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=9300
+[2026-11-29T16:59:52.807Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-11-29T16:59:52.848Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=381 bundledCAs=118
+[2026-11-29T16:59:52.848Z] [INFO] log Starting relay server...
+[2026-11-29T16:59:52.849Z] [INFO] log Command line arguments: ["bun","B:/~BUN/root/relay_win.exe","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","9300","--shutdown-delay","180","--log-dir","E:\\Code\\GameDev4\\Final-Project_PARALATE\\PARALATE\\Logs"]
+[2026-11-29T16:59:52.849Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"9300","shutdownDelaySeconds":180}
+[2026-11-29T16:59:52.850Z] [INFO] log Initializing relay components...
+[2026-11-29T16:59:52.850Z] [INFO] log Creating RelayEditor...
+[2026-11-29T16:59:52.863Z] [INFO] log WebSocket server started
+[2026-11-29T16:59:52.866Z] [INFO] log Relay server initialization completed
+[2026-11-29T16:59:52.866Z] [INFO] log MCP Client initialized at port: 9002
+[2026-11-29T16:59:52.872Z] [WARN] log [shell-env] Shell environment did not contain a PATH variable
+[2026-11-29T16:59:52.874Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-11-29T16:59:53.141Z] [INFO] log Unity client connected with ID: editor-9300-epj4g5 (relay 1.0.12-build.100)
+[2026-11-29T16:59:53.142Z] [INFO] connection.established clientId=editor-9300-epj4g5 port=9001
+[2026-11-29T17:00:30.263Z] [INFO] log Domain reload signal received from client editor-9300-epj4g5
+[2026-11-29T17:00:30.264Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-29T17:00:30.264Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-29T17:00:31.009Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-29T17:00:31.010Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-29T17:00:31.010Z] [INFO] log Client disconnected - blocking and caching for recovery
+[2026-11-29T17:00:31.010Z] [WARN] connection.lost clientId=null
+[2026-11-29T17:00:31.011Z] [WARN] log Client disconnected - sessions will persist until auto-shutdown, reason: Client disconnected
+[2026-11-29T17:00:31.011Z] [INFO] log Auto-shutdown timer started due to client disconnection
+[2026-11-29T17:00:40.594Z] [DEBUG] log Relay->Editor communication is unblocked
+[2026-11-29T17:00:40.595Z] [INFO] log Unity client connected with ID: editor-9300-qizulu (relay 1.0.12-build.100)
+[2026-11-29T17:00:40.595Z] [INFO] connection.established clientId=editor-9300-qizulu port=9001
+[2026-11-29T17:02:20.715Z] [INFO] log Shutdown request received from client editor-9300-qizulu
+[2026-11-29T17:02:20.716Z] [INFO] log Unity client requested immediate shutdown - shutting down now, reason: Shutdown requested by client
+[2026-11-29T17:02:20.717Z] [INFO] log Shutdown: Initiating graceful shutdown: Shutdown requested by client
