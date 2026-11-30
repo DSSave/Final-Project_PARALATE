@@ -161,7 +161,7 @@ public class LevelManager : MonoBehaviour
     // ส่วนในด่าน TopDownPlayerController จัดการเมาส์เองตอน Start
     private static void ApplySceneState(Scene scene)
     {
-        Time.timeScale = 1f;
+        TimeScaleCoordinator.Reset();
 
         if (scene.name == SceneNames.MainMenu)
         {
@@ -237,7 +237,7 @@ public class LevelManager : MonoBehaviour
         {
             yield return fader.FadeOut(fadeOutDuration);
 
-            Time.timeScale = 1f;
+            TimeScaleCoordinator.Reset();
             yield return fader.LoadSceneRoutine(sceneName, minLoadingTime);
 
             yield return null; // รอ 1 เฟรมให้ Start() ของ Scene ใหม่ทำงานก่อนเปิดจอ
@@ -245,7 +245,7 @@ public class LevelManager : MonoBehaviour
         }
         else
         {
-            Time.timeScale = 1f;
+            TimeScaleCoordinator.Reset();
             SceneManager.LoadScene(sceneName);
         }
 

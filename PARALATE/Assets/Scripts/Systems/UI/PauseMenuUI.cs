@@ -34,8 +34,6 @@ public class PauseMenuUI : MonoBehaviour
     private LogTab currentLogTab = LogTab.Log;
     private bool isOpen;
     private bool lockedLastFrame;
-    private float timeScaleBeforePause = 1f;
-
     public bool IsOpen => isOpen;
 
     public static void EnsureInScene(TopDownPlayerController player)
@@ -125,8 +123,7 @@ public class PauseMenuUI : MonoBehaviour
         isOpen = true;
         view.gameObject.SetActive(true);
 
-        timeScaleBeforePause = Time.timeScale > 0f ? Time.timeScale : 1f;
-        Time.timeScale = 0f;
+        TimeScaleCoordinator.Acquire(this, 100, 0f);
 
         player.SetMovementLocked(this, true);
         Cursor.visible = true;
@@ -146,7 +143,7 @@ public class PauseMenuUI : MonoBehaviour
         if (view != null)
             view.gameObject.SetActive(false);
 
-        Time.timeScale = timeScaleBeforePause;
+        TimeScaleCoordinator.Release(this);
 
         if (player != null)
             player.SetMovementLocked(this, false);

@@ -359,6 +359,7 @@ public class TopDownPlayerController : MonoBehaviour
 
             // หยุดแอนิเมชันเดินค้าง ตอนถูกล็อก (Update จะ return ก่อนถึง PlayAnima)
             isWalking = false;
+            isSprinting = false;
             PlayAnima();
         }
         else

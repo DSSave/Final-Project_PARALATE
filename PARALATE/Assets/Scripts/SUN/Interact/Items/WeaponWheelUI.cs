@@ -41,8 +41,6 @@ public class WeaponWheelUI : MonoBehaviour
     private InputAction scrollAction;
     private int selectedIndex;
     private bool isOpen;
-    private float cachedTimeScale = 1f;
-
     private WeaponHudView view;
     private Vector2[] openPositions;
 
@@ -81,6 +79,7 @@ public class WeaponWheelUI : MonoBehaviour
         }
 
         XGearSystem.OnChanged += RefreshAll;
+        PlayerHealth.Died += ForceClose;
 
         if (view != null)
         {
@@ -98,13 +97,9 @@ public class WeaponWheelUI : MonoBehaviour
         }
 
         XGearSystem.OnChanged -= RefreshAll;
+        PlayerHealth.Died -= ForceClose;
 
-        // กัน timeScale ค้างตอน disable กลางคัน
-        if (isOpen)
-        {
-            Time.timeScale = cachedTimeScale;
-            isOpen = false;
-        }
+        ForceClose();
 
         if (view != null)
             view.gameObject.SetActive(false);
@@ -153,8 +148,7 @@ public class WeaponWheelUI : MonoBehaviour
         isOpen = true;
         selectedIndex = IndexOf(pickupSystem.CurrentSlot);
 
-        cachedTimeScale = Time.timeScale;
-        Time.timeScale = timeScaleWhileOpen;
+        TimeScaleCoordinator.Acquire(this, 10, timeScaleWhileOpen);
 
         RefreshAll();
         SfxLibrary.PlayUI("wheel_open");
@@ -193,12 +187,22 @@ public class WeaponWheelUI : MonoBehaviour
     void CloseAndEquip()
     {
         isOpen = false;
-        Time.timeScale = cachedTimeScale;
+        TimeScaleCoordinator.Release(this);
 
         if (pickupSystem.CanChangeWeapon)
             pickupSystem.Select(Order[selectedIndex]);
 
         ShowForAWhile(); // ปล่อย Tab: ค้างไว้ให้เห็นอาวุธที่เลือก แล้วค่อยหาย
+        RefreshAll();
+    }
+
+    private void ForceClose()
+    {
+        if (!isOpen)
+            return;
+
+        isOpen = false;
+        TimeScaleCoordinator.Release(this);
         RefreshAll();
     }
 

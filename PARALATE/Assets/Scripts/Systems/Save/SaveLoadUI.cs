@@ -18,7 +18,6 @@ public class SaveLoadUI : MonoBehaviour
 
     private SaveSlotsView view;
     private TopDownPlayerController lockedPlayer;
-    private float timeScaleBefore = 1f;
     private System.Action pendingConfirm;
     private bool bound;
 
@@ -94,8 +93,7 @@ public class SaveLoadUI : MonoBehaviour
             if (lockedPlayer != null)
                 lockedPlayer.SetMovementLocked(this, true);
 
-            timeScaleBefore = Time.timeScale > 0f ? Time.timeScale : 1f;
-            Time.timeScale = 0f;
+            TimeScaleCoordinator.Acquire(this, 100, 0f);
         }
 
         Cursor.visible = true;
@@ -116,7 +114,7 @@ public class SaveLoadUI : MonoBehaviour
 
         if (!mainMenuMode)
         {
-            Time.timeScale = timeScaleBefore;
+            TimeScaleCoordinator.Release(this);
 
             if (lockedPlayer != null)
                 lockedPlayer.SetMovementLocked(this, false);

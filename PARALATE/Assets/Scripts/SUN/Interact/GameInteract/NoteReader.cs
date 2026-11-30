@@ -22,9 +22,16 @@ public class NoteReader : MonoBehaviour, IInteractable
 
     private void OnDisable()
     {
+        PlayerHealth.Died -= CloseNote;
+
         // โน้ตถูกปิด/ลบระหว่างอ่าน: ปลดล็อกผู้เล่นและซ่อนหน้าต่าง ไม่ให้ค้าง
         if (isReading)
             CloseNote();
+    }
+
+    private void OnEnable()
+    {
+        PlayerHealth.Died += CloseNote;
     }
 
     public void Interact(GameObject interactor)
