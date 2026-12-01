@@ -348,6 +348,5 @@ public static class PlayerSystems
         }
 
         PauseMenuUI.EnsureInScene(player);
-        UpgradeTerminal.EnsureInBase();
     }
 }

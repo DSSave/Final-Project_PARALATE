@@ -95,7 +95,7 @@ public class PauseMenuUI : MonoBehaviour
             return;
         }
 
-        // เปิดได้เฉพาะตอนผู้เล่นไม่ได้ถูกล็อกโดยอย่างอื่น (โน้ต / หน้าเลือกด่าน / Upgrade / Eye Wide / ตาย)
+        // เปิดได้เฉพาะตอนผู้เล่นไม่ได้ถูกล็อกโดยอย่างอื่น (โน้ต / หน้าเลือกด่าน / Eye Wide / ตาย)
         // เช็กค่าของ "เฟรมก่อน" ด้วย เพราะหน้าต่างอื่นใช้ Esc ปิดตัวเองในเฟรมเดียวกันนี้
         if (player == null || player.IsMovementLocked || lockedLastFrame)
             return;

@@ -181,13 +181,14 @@ public class GunAction : MonoBehaviour
         : ResolvedAmmoType == AmmoType.Pistol ? WeaponSlotType.Secondary : WeaponSlotType.Primary;
 
     public string AmmoItemId => ItemCatalog.AmmoId(ResolvedAmmoType);
-    public string UpgradeKey => WeaponUpgrades.KeyOf(ResolvedAmmoType);
+
+    // ชื่อชนิดปืนในคลังเสียง (shot_usp / shot_sniper / shot_ak47)
+    private string SoundKey =>
+        ResolvedAmmoType == AmmoType.Pistol ? "usp"
+        : ResolvedAmmoType == AmmoType.Sniper ? "sniper" : "ak47";
 
     /// <summary>กระสุนสำรองในกระเป๋า (คลังถาวร) ของชนิดที่ปืนนี้ใช้</summary>
     public int ReserveAmmo => PersistentInventory.Instance != null ? PersistentInventory.Instance.GetAmount(AmmoItemId) : 0;
-
-    public float EffectiveDamage => damage * WeaponUpgrades.DamageMultiplier(UpgradeKey);
-    public float EffectiveReloadDuration => reloadDuration / WeaponUpgrades.ReloadSpeedMultiplier(UpgradeKey);
 
     public float HeadshotMultiplier
     {
@@ -425,7 +426,7 @@ public class GunAction : MonoBehaviour
         SetReloadMovementSpeed(true);
         PlaySound(reloadStartSound, reloadVolume, "reload_start");
 
-        yield return new WaitForSeconds(EffectiveReloadDuration);
+        yield return new WaitForSeconds(reloadDuration);
 
         // เติมแม็กจากกระสุนในกระเป๋า: ได้เท่าที่มี (อาจไม่เต็มแม็ก)
         int taken = Mathf.Min(magazineSize - currentAmmo, ReserveAmmo);
@@ -564,7 +565,7 @@ public class GunAction : MonoBehaviour
         UpdateAmmoUI();
 
         // เล่นเสียงยิงปืนและปล่อยเสียงให้ AI ได้ยิน
-        PlaySound(fireSound, fireVolume, "shot_" + UpgradeKey.ToLowerInvariant());
+        PlaySound(fireSound, fireVolume, "shot_" + SoundKey);
         PlayerNoiseEmitter noiseEmitter = ResolveNoiseEmitter();
         if (noiseEmitter != null)
             noiseEmitter.EmitShooting(firePoint.position);
@@ -595,7 +596,7 @@ public class GunAction : MonoBehaviour
             if (enemy != null)
             {
                 // Headshot: กระสุนผ่าน HeadHitbox ของศัตรูตัวเดียวกัน ตัวคูณต่างกันตามปืน
-                float dealt = EffectiveDamage * (lastShotHeadshot ? HeadshotMultiplier : 1f);
+                float dealt = damage * (lastShotHeadshot ? HeadshotMultiplier : 1f);
                 enemy.TakeDamage(dealt, lastShotHeadshot);
             }
             else
@@ -603,7 +604,7 @@ public class GunAction : MonoBehaviour
                 // ของที่ยิงพังได้ (กล้องวงจรปิด ฯลฯ)
                 IShootable shootable = hit.collider.GetComponentInParent<IShootable>();
                 if (shootable != null)
-                    shootable.TakeShot(EffectiveDamage, hit.point);
+                    shootable.TakeShot(damage, hit.point);
 
                 if (noiseEmitter != null)
                     noiseEmitter.EmitBulletHitWall(hit.point);
@@ -801,7 +802,12 @@ public class GunAction : MonoBehaviour
         }
 
         if (firstPersonScopeCamera == null)
+        {
+            // กล้องถูกลบไปก่อน (เปลี่ยน Scene ตอนกำลังซูม): กรอบกล้องเล็งต้องไม่ค้าง
+            if (!active && UsesScopeOverlay)
+                ScopeOverlayUI.SetVisible(false);
             return;
+        }
 
         isFirstPersonScopeCameraActive = active;
         firstPersonScopeCamera.Priority.Value = active ? firstPersonCameraPriority : 0;

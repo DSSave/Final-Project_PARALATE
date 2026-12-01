@@ -29,7 +29,8 @@ public class SaveLoadUI : MonoBehaviour
     {
         if (inGame == null)
         {
-            SaveSlotsView view = UIPrefabs.Spawn(SaveSlotsView.PrefabName, SaveSlotsView.BuildDefault);
+            // ใช้หน้าต่างที่วางไว้ใน MainHUD ก่อน ไม่มีค่อยสร้างจาก Resources/UI/SaveSlots
+            SaveSlotsView view = UIPrefabs.FindOrSpawn(SaveSlotsView.PrefabName, SaveSlotsView.BuildDefault, out _, IsInGameView);
             inGame = view.GetComponent<SaveLoadUI>();
             if (inGame == null)
                 inGame = view.gameObject.AddComponent<SaveLoadUI>();
@@ -37,6 +38,21 @@ public class SaveLoadUI : MonoBehaviour
         }
 
         inGame.Show();
+    }
+
+    /// <summary>หน้าต่างที่เปิดทิ้งไว้ใน Editor ตอนจัดหน้าตา: ซ่อนตอนเริ่มเล่น (CommandLineUI เรียก)</summary>
+    public static void HideInScene()
+    {
+        SaveSlotsView view = UIPrefabs.FindInScene<SaveSlotsView>(IsInGameView);
+        if (view != null && !IsOpen)
+            view.gameObject.SetActive(false);
+    }
+
+    // ไม่เอาหน้าต่าง Load Game ของ Main Menu
+    private static bool IsInGameView(SaveSlotsView view)
+    {
+        SaveLoadUI ui = view.GetComponent<SaveLoadUI>();
+        return ui == null || !ui.mainMenuMode;
     }
 
     private void Awake()
@@ -154,8 +170,7 @@ public class SaveLoadUI : MonoBehaviour
         {
             row.info.gameObject.SetActive(hasData);
             if (hasData)
-                row.info.text = $"<b>{data.scene}</b>   <size=18><color=#FFFFFF88>{data.savedAt}</color></size>\n" +
-                                $"<size=20>Slot {slot + 1}  •  HP {data.health:0}  •  X-Gear {data.xgearCharges}</size>";
+                row.info.text = string.Format(view.slotFormat, slot + 1, data.scene, data.savedAt, data.health, data.xgearCharges);
         }
 
         if (row.emptyText != null)
@@ -171,14 +186,15 @@ public class SaveLoadUI : MonoBehaviour
         if (row.loadButton != null)
         {
             row.loadButton.gameObject.SetActive(!mainMenuMode);
-            row.loadButton.interactable = hasData;
+            // ช่องว่างก็กดได้: จะได้เตือนว่าไม่มีไฟล์เซฟ (สถานะในหน้าต่าง + Console)
+            row.loadButton.interactable = true;
             row.loadButton.onClick.AddListener(() => OnLoad(slot));
         }
 
         if (row.rowButton != null)
         {
-            row.rowButton.enabled = mainMenuMode && hasData;
-            if (mainMenuMode && hasData)
+            row.rowButton.enabled = mainMenuMode;
+            if (mainMenuMode)
                 row.rowButton.onClick.AddListener(() => OnLoad(slot));
         }
 
@@ -186,10 +202,10 @@ public class SaveLoadUI : MonoBehaviour
         {
             row.deleteButton.gameObject.SetActive(hasData);
             row.deleteButton.onClick.AddListener(() =>
-                AskConfirm($"Delete save in slot {slot + 1}?", () =>
+                AskConfirm(string.Format(view.deleteQuestion, slot + 1), () =>
                 {
                     SaveSystem.Delete(slot);
-                    SetStatus($"Slot {slot + 1} deleted");
+                    SetStatus(string.Format(view.deletedText, slot + 1));
                     Refresh();
                 }));
         }
@@ -199,7 +215,7 @@ public class SaveLoadUI : MonoBehaviour
     {
         if (hasData)
         {
-            AskConfirm($"Overwrite slot {slot + 1}?", () => DoSave(slot));
+            AskConfirm(string.Format(view.overwriteQuestion, slot + 1), () => DoSave(slot));
             return;
         }
 
@@ -211,7 +227,7 @@ public class SaveLoadUI : MonoBehaviour
         if (SaveSystem.Save(slot, out string error))
         {
             SfxLibrary.PlayUI("upgrade_success");
-            SetStatus($"Saved to slot {slot + 1}");
+            SetStatus(string.Format(view.savedText, slot + 1));
         }
         else
         {
@@ -224,6 +240,15 @@ public class SaveLoadUI : MonoBehaviour
 
     private void OnLoad(int slot)
     {
+        if (!SaveSystem.Exists(slot))
+        {
+            SaveSystem.Load(slot, out _); // ไม่มีไฟล์: SaveSystem เตือนใน Console ส่วนหน้าต่างเปิดค้างไว้
+            SfxLibrary.PlayUI("ui_error");
+            Refresh();
+            SetStatus(string.Format(view.noFileText, slot + 1));
+            return;
+        }
+
         Close(); // คืน timeScale และปลดล็อกผู้เล่นก่อนเปลี่ยน Scene
 
         if (!SaveSystem.Load(slot, out string error))

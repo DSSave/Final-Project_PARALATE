@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// หน้าตาหน้าต่างเซฟ (Prefab: Resources/UI/SaveSlots) ใช้ร่วมกัน 2 ที่:
+/// หน้าตาหน้าต่างเซฟ (Prefab: Resources/UI/SaveSlots ในเกมวางซ้อนอยู่ใน MainHUD > SaveSlots) ใช้ร่วมกัน 2 ที่:
 ///   ในเกม (สูตร SaveGame)      : ปุ่ม Save / Load / ลบ
 ///   Main Menu (ปุ่ม Load Game) : กดแถวเพื่อโหลด / X ลบ (Yes / No) / X มุมขวาบน = กลับเมนู
 /// ช่องเซฟเป็นไฟล์เดียวกัน (SaveSystem) จึงเห็นเซฟเดียวกันทั้งสองที่
@@ -29,6 +29,15 @@ public class SaveSlotsView : MonoBehaviour
     [Header("ข้อความหัวหน้าต่าง")]
     public string inGameTitle = "SAVE & LOAD";
     public string mainMenuTitle = "Load Game";
+
+    [Header("ข้อความในช่อง / สถานะ ({0} = เลขช่อง)")]
+    [Tooltip("{0} = เลขช่อง, {1} = Scene, {2} = วันเวลา, {3} = HP, {4} = X-Gear charge")]
+    [TextArea] public string slotFormat = "<b>{1}</b>   <size=18><color=#FFFFFF88>{2}</color></size>\n<size=20>Slot {0}  •  HP {3:0}  •  X-Gear {4}</size>";
+    public string savedText = "Saved to slot {0}";
+    public string deletedText = "Slot {0} deleted";
+    public string deleteQuestion = "Delete save in slot {0}?";
+    public string overwriteQuestion = "Overwrite slot {0}?";
+    public string noFileText = "Slot {0} has no save file";
 
     public static SaveSlotsView BuildDefault()
     {

@@ -109,7 +109,7 @@ public class PersistentInventory : MonoBehaviour
         return true;
     }
 
-    /// <summary>จ่ายหลายอย่างพร้อมกันแบบ "ได้ทั้งหมดหรือไม่ได้เลย" (ใช้กับ Craft / Upgrade)</summary>
+    /// <summary>จ่ายหลายอย่างพร้อมกันแบบ "ได้ทั้งหมดหรือไม่ได้เลย"</summary>
     public bool TrySpend(params (string id, int amount)[] costs)
     {
         for (int i = 0; i < costs.Length; i++)
@@ -190,18 +190,17 @@ public class PersistentInventory : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    // เมนูทดสอบ: ล้างเซฟคลัง / X-Gear / ระดับอัปเกรดอาวุธ
+    // เมนูทดสอบ: ล้างเซฟคลัง / X-Gear
     [UnityEditor.MenuItem("Tools/Paralate/Reset Inventory + Loadout Save")]
     private static void EditorReset()
     {
         PlayerPrefs.DeleteKey(SaveKey);
         XGearSystem.ResetOldLoadout();
         PickupSystem.ResetSave();
-        WeaponUpgrades.ResetSave();
         GameLog.ResetSave();
         CommandBook.ResetSave();
         PlayerPrefs.Save();
-        Debug.Log("Reset inventory / X-Gear / weapon upgrade save แล้ว");
+        Debug.Log("Reset inventory / X-Gear save แล้ว");
     }
 
     [UnityEditor.MenuItem("Tools/Paralate/Give Test Items")]

@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// ตัวช่วยสร้าง UI ด้วยโค้ด (แนวเดียวกับ SceneFader): หน้าต่างใหม่ทั้งหมด (Pause, Upgrade, วงล้ออาวุธ, Scope)
+/// ตัวช่วยสร้าง UI ด้วยโค้ด (หน้าตาเริ่มต้นของ View ทุกตัว): หน้าต่างใหม่ทั้งหมด (Pause, วงล้ออาวุธ, Scope, Loading)
 /// สร้างตัวเองตอนรัน ไม่ต้องวาง/ลากอะไรใน Scene ขนาดอ้างอิง 1920x1080
 /// </summary>
 public static class UIBuilder

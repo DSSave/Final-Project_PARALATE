@@ -9,8 +9,7 @@ using UnityEngine.SceneManagement;
 /// ตัวตั้งค่าเนื้อหาของอัปเดตนี้ (เมนู Tools > Paralate > Setup Content) รันซ้ำได้ ไม่สร้างของซ้ำ
 /// 1) สร้าง Prefab: กล่องกระสุน 3 ชนิด, ชิป FleetFoot / Invisible, Map Data HideOut, กล้องวงจรปิด
 /// 2) ตั้งค่า Prefab Sniper (ชนิดกระสุน, fire rate, มุมซูม)
-/// 3) Base: ติด UpgradeTerminal ให้วัตถุ "Upgrade"
-/// 4) HideOut: วางของทดสอบ (Sniper, กระสุน, ชิป, Map Data) ข้างจุดเริ่มของผู้เล่น
+/// 3) HideOut: วางของทดสอบ (Sniper, กระสุน, ชิป, Map Data) ข้างจุดเริ่มของผู้เล่น
 /// ให้ Unity เป็นคนเขียนไฟล์ Prefab/Scene เอง (ผ่าน PrefabUtility / EditorSceneManager) แทนการแก้ YAML ด้วยมือ
 /// </summary>
 public static class ParalateSetup
@@ -48,7 +47,6 @@ public static class ParalateSetup
 
         AssetDatabase.SaveAssets();
 
-        SetupBaseScene();
         SetupHideOutScene(new[] { ammoAk, ammoUsp, ammoSniper, chipFleet, chipInvisible, mapHideOut });
         SyncHideOutWithPrefabs();
 
@@ -176,35 +174,6 @@ public static class ParalateSetup
     {
         string path = $"Assets/Scenes/{sceneName}.unity";
         return File.Exists(path) ? path : null;
-    }
-
-    private static void SetupBaseScene()
-    {
-        string path = FindScenePath(SceneNames.Base);
-        if (path == null)
-            return;
-
-        Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-
-        if (Object.FindAnyObjectByType<UpgradeTerminal>(FindObjectsInactive.Include) != null)
-            return;
-
-        GameObject target = GameObject.Find("Upgrade");
-        if (target == null)
-        {
-            Debug.LogWarning("[ParalateSetup] Base: ไม่พบวัตถุชื่อ 'Upgrade' จึงไม่ได้ติด UpgradeTerminal");
-            return;
-        }
-
-        int itemsLayer = LayerMask.NameToLayer("Items");
-        if (itemsLayer >= 0)
-            target.layer = itemsLayer;
-
-        target.AddComponent<UpgradeTerminal>();
-
-        EditorSceneManager.MarkSceneDirty(scene);
-        EditorSceneManager.SaveScene(scene);
-        Debug.Log("[ParalateSetup] Base: added UpgradeTerminal to 'Upgrade'");
     }
 
     private static void SetupHideOutScene(GameObject[] pickups)

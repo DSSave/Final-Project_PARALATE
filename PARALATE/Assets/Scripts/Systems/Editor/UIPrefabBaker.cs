@@ -20,6 +20,8 @@ public static class UIPrefabBaker
         (CommandLineView.PrefabName, () => CommandLineView.BuildDefault()),
         (PauseMenuView.PrefabName, () => PauseMenuView.BuildDefault()),
         (SaveSlotsView.PrefabName, () => SaveSlotsView.BuildDefault()),
+        (ScopeOverlayView.PrefabName, () => ScopeOverlayView.BuildDefault()),
+        (SceneFaderView.PrefabName, () => SceneFaderView.BuildDefault()),
     };
 
     [MenuItem("Tools/Paralate/UI/Create Missing UI Prefabs")]
@@ -79,6 +81,7 @@ public static class UIPrefabBaker
         bool created = false;
         created |= WriteSprite("UI_Circle", UIBuilderTextures.Circle(128));
         created |= WriteSprite("UI_Triangle", UIBuilderTextures.Triangle(64, 48));
+        created |= WriteSprite(ScopeOverlayView.LensSpriteName, ScopeOverlayView.CreateLensTexture(1024));
 
         if (created)
             AssetDatabase.Refresh();

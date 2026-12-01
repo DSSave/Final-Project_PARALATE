@@ -51,7 +51,8 @@ public static class SaveSystem
 
     private static string Folder => Path.Combine(Application.persistentDataPath, "saves");
 
-    private static string PathOf(int slot) => Path.Combine(Folder, $"slot{slot + 1}.json");
+    /// <summary>ที่อยู่เต็มของไฟล์เซฟช่องนี้ (slot เริ่มที่ 0)</summary>
+    public static string PathOf(int slot) => Path.GetFullPath(Path.Combine(Folder, $"slot{slot + 1}.json"));
 
     public static bool Exists(int slot) => File.Exists(PathOf(slot));
 
@@ -60,8 +61,11 @@ public static class SaveSystem
     {
         try
         {
-            if (Exists(slot))
-                File.Delete(PathOf(slot));
+            if (!Exists(slot))
+                return;
+
+            File.Delete(PathOf(slot));
+            Debug.Log($"[Save] ลบไฟล์เซฟช่อง {slot + 1} แล้ว: {PathOf(slot)}");
         }
         catch (Exception e)
         {
@@ -93,6 +97,7 @@ public static class SaveSystem
         if (player == null)
         {
             error = "No player in this scene";
+            Debug.LogWarning($"[Save] บันทึกช่อง {slot + 1} ไม่ได้: ไม่มีผู้เล่นใน Scene นี้");
             return false;
         }
 
@@ -135,6 +140,7 @@ public static class SaveSystem
         {
             Directory.CreateDirectory(Folder);
             File.WriteAllText(PathOf(slot), JsonUtility.ToJson(data, true));
+            Debug.Log($"[Save] บันทึกช่อง {slot + 1} สำเร็จ (ไฟล์ {Path.GetExtension(PathOf(slot))}, {new FileInfo(PathOf(slot)).Length} bytes): {PathOf(slot)}");
             return true;
         }
         catch (Exception e)
@@ -150,19 +156,31 @@ public static class SaveSystem
     public static bool Load(int slot, out string error)
     {
         error = null;
+
+        if (!Exists(slot))
+        {
+            error = "No save file";
+            Debug.LogWarning($"[Load] โหลดช่อง {slot + 1} ไม่ได้: ไม่มีไฟล์เซฟที่ {PathOf(slot)}");
+            return false;
+        }
+
         Data data = Peek(slot);
 
         if (data == null || string.IsNullOrEmpty(data.scene))
         {
-            error = "Empty slot";
+            error = "Save file is damaged";
+            Debug.LogWarning($"[Load] โหลดช่อง {slot + 1} ไม่ได้: มีไฟล์แต่อ่านข้อมูลไม่ได้ (ไฟล์เสียหรือว่าง) {PathOf(slot)}");
             return false;
         }
 
         if (!Application.CanStreamedLevelBeLoaded(data.scene))
         {
             error = $"Scene '{data.scene}' is not in Build Settings";
+            Debug.LogWarning($"[Load] โหลดช่อง {slot + 1} ไม่ได้: Scene '{data.scene}' ไม่อยู่ใน Build Settings ({PathOf(slot)})");
             return false;
         }
+
+        Debug.Log($"[Load] โหลดช่อง {slot + 1} (Scene {data.scene}, บันทึกเมื่อ {data.savedAt}): {PathOf(slot)}");
 
         // ของที่ไม่ผูกกับ Scene: คืนค่าทันที
         PersistentInventory.Instance?.ReplaceAll(ToPairs(data.inventory));

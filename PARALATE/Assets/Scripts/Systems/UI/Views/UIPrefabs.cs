@@ -33,6 +33,27 @@ public static class UIPrefabs
         return buildDefault();
     }
 
+    /// <summary>
+    /// ใช้หน้าต่างที่วางไว้ใน Scene ก่อน (Nested Prefab ใต้ MainHUD) ไม่มีค่อยสร้างจาก Resources/UI
+    /// owns = true เมื่อสร้างเอง (ผู้เรียกต้องลบเองตอนจบ) / accept = เงื่อนไขเลือกตัวใน Scene (null = ตัวไหนก็ได้)
+    /// </summary>
+    public static T FindOrSpawn<T>(string name, Func<T> buildDefault, out bool owns, Predicate<T> accept = null) where T : Component
+    {
+        T view = FindInScene(accept);
+        owns = view == null;
+        return owns ? Spawn(name, buildDefault) : view;
+    }
+
+    /// <summary>หน้าต่างที่วางไว้ใน Scene (รวมตัวที่ปิดอยู่) null = ไม่มี</summary>
+    public static T FindInScene<T>(Predicate<T> accept = null) where T : Component
+    {
+        foreach (T view in UnityEngine.Object.FindObjectsByType<T>(FindObjectsInactive.Include))
+            if (accept == null || accept(view))
+                return view;
+
+        return null;
+    }
+
     /// <summary>Clone Template (วัตถุต้นแบบที่ปิดไว้ใน Prefab) มาวางใต้ parent แล้วเปิด</summary>
     public static T Clone<T>(T template, Transform parent) where T : Component
     {

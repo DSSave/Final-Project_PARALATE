@@ -51,10 +51,10 @@ Unity 6000.5 · URP 17.5 (ย้ายจาก HDRP แล้ว) · Cinemachin
 - **UI**: ผู้ใช้ต้องปรับหน้าตาใน Editor ได้เสมอ → หน้าต่างใหม่ให้ทำเป็น View + Prefab ใน `Assets/Resources/UI/`
   - View (`Systems/UI/Views/*View.cs`) = ช่องอ้างอิงปุ่ม/ข้อความ + `BuildDefault()` หน้าตาเริ่มต้น; สคริปต์การทำงานเรียก `UIPrefabs.Spawn` แล้วเติมข้อมูล/ผูกปุ่ม
   - รายการที่ซ้ำใช้ Template (วัตถุที่ปิดไว้ใน Prefab) + `UIPrefabs.Clone`
-  - Prefab ปัจจุบัน: WeaponHUD, CommandLine, PauseMenu, SaveSlots (สร้าง/รีเซ็ตที่ Tools > Paralate > UI)
-  - WeaponHUD และ PauseMenu วางซ้อน (Nested Prefab) อยู่ใน `Prefabs/UI/MainHUD` สคริปต์ใช้ตัวใน Scene ก่อน ไม่มีค่อย Spawn
+  - Prefab ปัจจุบัน: WeaponHUD, CommandLine, PauseMenu, SaveSlots, ScopeOverlay, SceneFader (สร้าง/รีเซ็ตที่ Tools > Paralate > UI)
+  - WeaponHUD, PauseMenu, CommandLine, SaveSlots และ ScopeOverlay วางซ้อน (Nested Prefab) อยู่ใน `Prefabs/UI/MainHUD` สคริปต์ใช้ตัวใน Scene ก่อน ไม่มีค่อย Spawn (SceneFader อยู่ข้าม Scene จึงโหลดจาก Resources/UI เอง ไม่อยู่ใน MainHUD)
   - ห้าม Rebuild ทับ Prefab ที่ผู้ใช้แก้แล้วโดยไม่ถาม; MonoBehaviour ใน Prefab ต้องอยู่ไฟล์ชื่อเดียวกับคลาส
-  - หน้าที่ยังสร้างด้วยโค้ดล้วน (`UIBuilder`): UpgradeUI, HudToast (`HudToast.Enabled = false` ปิดทั้งเกม)
+  - หน้าที่ยังสร้างด้วยโค้ดล้วน (`UIBuilder`): HudToast (`HudToast.Enabled = false` ปิดทั้งเกม), XGearHUD (เฉพาะ Scene ที่ไม่มี MainHUD), เป้า TPS สำรอง (ใช้เมื่อช่อง crosshair ของ PlayerTpsCameraRig ว่าง)
 - **Main Menu**: ปุ่ม Load Game เปิด `LoadGamePanel` (Prefab SaveSlots + SaveLoadUI mainMenuMode) ใน Scene MainMenu
 - **ฟิลเตอร์ภาพทั้งเกม** (`Systems/Rendering/`): `ParalateScreenFxFeature` (Renderer Feature ใน Renderer Asset) + Volume Component `ParalateScreenFx` (Grain / Distort / สี / PS1 / Scanline / Vignette / Boost) Shader `Hidden/Paralate/ScreenFx`
   - ค่าทั้งเกมอยู่ที่ `Assets/DefaultVolumeProfile.asset` > Paralate Screen FX; เฉพาะห้องใช้ Local Volume
@@ -91,6 +91,7 @@ Unity 6000.5 · URP 17.5 (ย้ายจาก HDRP แล้ว) · Cinemachin
   - วิ่งเร่งจาก walk → sprint ใน `sprintAccelerationTime`; เสียงเดินจับจังหวะเท้าแตะพื้นจากกระดูกเท้า (`PlayerAudioController.syncWithAnimation`)
 - **เมนู Esc**: Inventory (ตาราง Inventory + Consumable คลิกขวา Use/Drop) / X-Gear (ชิป Active/Passive/Map) / Logs / Setting / Exit
 - **Save/Load** (`Systems/Save/`): สูตร SaveGame เปิดหน้า 3 ช่อง ไฟล์ JSON ที่ `persistentDataPath/saves` (ไม่บันทึกสถานะศัตรู)
+  - ไฟล์ slot1–3.json; `SaveSystem` เขียน Console ขึ้นต้น `[Save]` / `[Load]` (ที่อยู่ไฟล์ / เตือนไม่มีไฟล์ / ไฟล์เสีย) ข้อความในหน้าต่างปรับที่ SaveSlotsView, หา View ใน Scene ด้วย `UIPrefabs.FindOrSpawn`
 - **Takedown** (`KnockoutSystem`): F = Strangle → F แทงคอ (ศพนอนพื้น) / Ctrl ค้าง `EnemyHealth.chokeHoldSeconds` (ร่างหาย)
   - Animator Trigger: ผู้เล่น Strangle/StabKill/Choke/StrangleRelease, ศัตรู Strangled/StabbedDeath/Choked (ยังไม่มีคลิป)
 - **X-Gear (Universal)**: ชิปทุกชิ้นอยู่ในคลัง (ไม่มีการติดตั้ง/Installer แล้ว) — Passive ได้ผลซ้อนตามจำนวน, Active เรียกด้วย Command แล้วคลิกซ้าย (ใช้ Charge), Map Chip = `MapArea` (กล่องโซนในฉาก id `map_*`) เข้าโซนที่มีชิป Minimap ขึ้นเอง
