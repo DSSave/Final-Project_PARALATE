@@ -7,7 +7,8 @@ public enum NoiseType
     Shooting,
     Whistling,
     Throwing,
-    BulletHitWall
+    BulletHitWall,
+    GlassBreak      // กระจกแตก (BreakableGlass) — ศัตรูที่ได้ยินขึ้น Suspicious ทันที (ตั้งที่ EnemyNoiseSensor)
 }
 public readonly struct NoiseData
 {

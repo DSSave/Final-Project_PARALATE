@@ -79,8 +79,30 @@ Downloaded 2026-11-15. Files were renamed only (no editing) so `SfxLibrary` can 
 | chip_remove.ogg | Interface Sounds | switch_002.ogg |
 | note_open.ogg | RPG Audio | bookFlip1.ogg |
 | note_close.ogg | RPG Audio | bookFlip2.ogg |
+| glass_break_1.ogg | Impact Sounds | impactGlass_heavy_000.ogg |
+| glass_break_2.ogg | Impact Sounds | impactGlass_heavy_001.ogg |
+| glass_break_3.ogg | Impact Sounds | impactGlass_heavy_002.ogg |
+| glass_break_4.ogg | Impact Sounds | impactGlass_heavy_003.ogg |
+| glass_break_5.ogg | Impact Sounds | impactGlass_heavy_004.ogg |
+
+`glass_break_*` (used by `BreakableGlass`) were downloaded 2026-11-30 from the same Impact Sounds (1.0) pack
+(https://kenney.nl/assets/impact-sounds, License.txt: CC0 1.0) and renamed only (no editing).
+
+## USP (suppressed) — Freesound + OpenGameArt
+
+Downloaded 2026-11-30. Every file below is licensed **Creative Commons Zero (CC0 1.0)** on its source page (checked before download).
+Freesound files are the site's public high-quality previews (Ogg Vorbis ~192 kbps) of the CC0 originals.
+Files were renamed only (no editing). Credit is not required by CC0; it is given here voluntarily.
+
+| File in this project | Original title | Author | Source |
+|---|---|---|---|
+| usp_draw.ogg | Pistol Draw Unholster | nioczkus | https://freesound.org/people/nioczkus/sounds/377145/ |
+| usp_reload.wav | Handgun Reload Sound Effect (reload.wav) | zer0_sol | https://opengameart.org/content/handgun-reload-sound-effect |
+
+The USP shot went back to the original project clip (`ArtAssets/Sounds/SFX/Weapon/ShotUSP2.wav`) on 2026-11-30.
+Three suppressed shots from Freesound (#255716 Paul368, #489069 TILIADESIGN, #627087 Clutvh) were tried that day and removed; none is in the project.
 
 ## Not covered
 
-No CC0 recording was added for: `shot_sniper`, `shot_ak47`, `shot_usp`, `enemy_alert`.
+No CC0 recording was added for: `shot_sniper`, `shot_ak47`, `enemy_alert`.
 Gun prefabs keep using the clips already assigned in their Inspector (the Sniper prefab reuses the existing AK47 shot and equip clips for now).

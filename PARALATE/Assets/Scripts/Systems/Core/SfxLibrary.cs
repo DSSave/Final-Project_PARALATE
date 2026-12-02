@@ -14,8 +14,9 @@ public static class SfxLibrary
 {
     private const string Folder = "Audio/SFX/";
 
-    /// <summary>ตัวคูณความดังรวมของเสียงทั้งคลัง (0.5 = เบาลงประมาณ 6 dB) อยากให้ดัง/เบาทั้งหมดแก้ที่นี่ที่เดียว</summary>
-    public const float MasterVolume = 0.5f;
+    /// <summary>ตัวคูณความดังรวมของเสียงทั้งคลัง (0.35 ≈ −9 dB, ลดจาก 0.5 เมื่อ 30 พ.ย.) อยากให้ดัง/เบาทั้งหมดแก้ที่นี่ที่เดียว
+    /// เสียงปืนที่ลากใส่ Prefab จากโฟลเดอร์ ArtAssets ไม่ผ่านค่านี้ ปรับที่ Fire Volume ของปืนแต่ละกระบอก</summary>
+    public const float MasterVolume = 0.35f;
 
     // ค่าปรับเฉพาะเสียง (คูณกับ MasterVolume): วัดความดังเฉลี่ยของแต่ละไฟล์แล้วปรับให้ใกล้กัน
     //   < 1 = ไฟล์ที่อัดมาดังกว่าเพื่อน, > 1 = ไฟล์ที่อัดมาเบามาก
@@ -34,12 +35,23 @@ public static class SfxLibrary
 
         { "knife_swing", 1.6f }, { "scope_in", 1.6f }, { "weapon_switch", 1.6f }, { "menu_open", 1.6f },
         { "note_close", 1.5f }, { "empty_click", 1.4f }, { "scope_out", 1.3f }, { "weapon_unequip", 1.2f },
+
+        // เสียงที่เพิ่ม 30 พ.ย. (วัดความดังช่วง 50 ms ที่ดังสุดแล้วเทียบกับเสียงเดิมในเกม):
+        //   (ตัวเลขด้านล่างคิดที่ MasterVolume 0.35)
+        //   usp_reload 0.25 → ≈ −27.5 dB เท่า reload_start เดิม (ไฟล์อัดมาดังกว่า 15 dB จึงลดมากกว่าตัวอื่น)
+        //   usp_draw 0.6 → ≈ −29.8 dB · glass_break 0.5 → ≈ −31 dB
+        //   usp_reload / usp_draw ใส่ใน USP.prefab ตรงๆ แต่ได้ค่านี้ผ่าน GainOf
+        { "usp_reload", 0.25f }, { "usp_draw", 0.6f }, { "glass_break", 0.5f },
     };
 
     private static readonly Dictionary<AudioClip, float> clipGain = new Dictionary<AudioClip, float>();
     private static readonly Dictionary<string, AudioClip[]> cache = new Dictionary<string, AudioClip[]>();
     private static readonly Dictionary<string, int> lastIndex = new Dictionary<string, int>();
     private static AudioSource fallbackSource;
+
+    // กำลังปิดเกม / ออกจาก Play Mode: หน้าต่างที่ถูกปิดใน OnDisable (โน้ต, เมนู, CommandLine) จะเรียกเสียงปิด
+    // ถ้าสร้าง "SfxLibrary (Auto)" ตอนนี้ Unity จะขึ้น Error "Some objects were not cleaned up" → ข้ามเสียงไปเลย
+    private static bool quitting;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -48,7 +60,12 @@ public static class SfxLibrary
         clipGain.Clear();
         lastIndex.Clear();
         fallbackSource = null;
+        quitting = false;
+        Application.quitting -= OnQuitting;
+        Application.quitting += OnQuitting;
     }
+
+    private static void OnQuitting() => quitting = true;
 
     /// <summary>คลิปทั้งหมดของชื่อนี้ (อาจเป็น array ว่าง)</summary>
     public static AudioClip[] GetClips(string name)
@@ -84,12 +101,28 @@ public static class SfxLibrary
     }
 
     /// <summary>
-    /// ตัวคูณความดังของคลิปจากคลังนี้ (คลิปอื่นที่ลากใส่ Inspector เอง = 1 ไม่ถูกแตะ)
+    /// ตัวคูณความดังของคลิปจากคลังนี้ (รวมคลิปในโฟลเดอร์ SFX ที่ลากใส่ Inspector ตรงๆ; คลิปจากโฟลเดอร์อื่น = 1 ไม่ถูกแตะ)
     /// สคริปต์ที่หยิบคลิปไปเล่นเองด้วย AudioSource ของตัวเอง ต้องคูณค่านี้เข้ากับ volume
     /// </summary>
     public static float GainOf(AudioClip clip)
     {
-        return clip != null && clipGain.TryGetValue(clip, out float gain) ? gain : 1f;
+        if (clip == null)
+            return 1f;
+
+        if (clipGain.TryGetValue(clip, out float gain))
+            return gain;
+
+        // คลิปจากโฟลเดอร์คลังที่ลากใส่ Inspector ตรงๆ (เช่น usp_reload ใน USP.prefab): โหลดกลุ่มของมันครั้งแรก
+        // แล้วใช้ความดังเดียวกับคลัง (คลิปนอกโฟลเดอร์ ArtAssets ไม่อยู่ในกลุ่มไหน = 1 ไม่ถูกแตะ)
+        GetClips(GroupOf(clip.name));
+        return clipGain.TryGetValue(clip, out gain) ? gain : 1f;
+    }
+
+    // ชื่อกลุ่มของไฟล์: shot_usp_2 → shot_usp, usp_reload → usp_reload
+    private static string GroupOf(string clipName)
+    {
+        int u = clipName.LastIndexOf('_');
+        return u > 0 && int.TryParse(clipName.Substring(u + 1), out _) ? clipName.Substring(0, u) : clipName;
     }
 
     public static AudioClip Pick(string name)
@@ -113,6 +146,9 @@ public static class SfxLibrary
     /// <summary>เล่นเสียง 2D (UI / ผู้เล่น) คืน true ถ้ามีคลิป</summary>
     public static bool Play(string name, float volume = 1f)
     {
+        if (quitting)
+            return false;
+
         AudioClip clip = Pick(name);
         if (clip == null)
             return false;
@@ -124,6 +160,9 @@ public static class SfxLibrary
     /// <summary>เล่นเสียง ณ ตำแหน่งในโลก (3D)</summary>
     public static bool Play(string name, Vector3 position, float volume = 1f)
     {
+        if (quitting)
+            return false;
+
         AudioClip clip = Pick(name);
         if (clip == null)
             return false;
@@ -142,6 +181,9 @@ public static class SfxLibrary
     /// <summary>เล่นเสียง UI: ใช้ไฟล์ตามชื่อถ้ามี ไม่งั้นใช้เสียง Click/Hover เดิมของ AudioManager</summary>
     public static void PlayUI(string name, bool hoverFallback = false)
     {
+        if (quitting)
+            return;
+
         if (Play(name))
             return;
 

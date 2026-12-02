@@ -407,9 +407,9 @@ MonoBehaviour:
   reloadStartSound: {fileID: 8300000, guid: bbe0341c745783c438700041472581f5, type: 3}
   reloadFinishSound: {fileID: 0}
   equipSound: {fileID: 8300000, guid: bbe0341c745783c438700041472581f5, type: 3}
-  fireVolume: 1
-  reloadVolume: 1
-  equipVolume: 1
+  fireVolume: 0.29
+  reloadVolume: 0.6
+  equipVolume: 0.52
   randomizePitch: 1
   pitchVariance: 0.05
   currentAmmo: 0

@@ -217,6 +217,24 @@ public class AlertState : MonoBehaviour
         AddStatePoint(amount * Mathf.Pow(paranoidGainMultiplier, paranoidLevel) * LevelParanoia.GainMultiplier);
     }
 
+    /// <summary>
+    /// ขึ้น Suspicious ทันทีแล้วเดินไปตรวจตำแหน่งนั้น โดยไม่ข้ามไป Alert (เช่น ได้ยินกระจกแตก)
+    /// Alert / Chasing อยู่แล้ว = ไม่ลดระดับ แค่จำตำแหน่งล่าสุด
+    /// </summary>
+    public void RaiseToSuspicious(Vector3 sourcePosition)
+    {
+        if (!isActiveAndEnabled || (health != null && health.IsDead) || PlayerHealth.PlayerIsDead)
+            return;
+
+        lastKnownPlayerPosition = sourcePosition;
+        if (IsAlert)
+            return;
+
+        neutralPoint = Mathf.Max(neutralPoint, neutralToSuspiciousPoint);
+        returnDecreaseTimer = 0f;
+        EnterSuspicious();
+    }
+
     public void ReceiveReinforcement(Vector3 sourcePosition)
     {
         // ศัตรูที่ถูกรัดคอจนร่างหาย (ปิดวัตถุไปแล้ว) ห้ามสั่งเดิน

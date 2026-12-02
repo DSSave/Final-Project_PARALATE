@@ -9,7 +9,7 @@ using UnityEngine.InputSystem;
 ///   1) เก็บมุม yaw / pitch ของกล้องเอง บวกค่าจากเมาส์ทุกเฟรม
 ///   2) จุดหมุน (pivot) = ตำแหน่งผู้เล่น + ความสูงระดับไหล่ ไล่ตามผู้เล่นแบบนุ่ม (SmoothDamp)
 ///   3) ตำแหน่งกล้อง = pivot ถอยหลังตามมุม yaw/pitch เป็นระยะ distance ถ้ามีกำแพงขวางให้ขยับเข้ามาใกล้
-///   4) เมาส์ถูกล็อกกลางจอระหว่างเดิน และปล่อยเองเมื่อผู้เล่นถูกล็อก (เปิดเมนู / เลือกด่าน / Upgrade)
+///   4) เมาส์ถูกล็อกกลางจอระหว่างเดิน และปล่อยเองเมื่อผู้เล่นถูกล็อก (เปิดเมนู / เลือกด่าน)
 /// คลิกขวา (เล็ง) ถูกปิดผ่าน TopDownPlayerController.SetAimBlocked
 /// </summary>
 public class ThirdPersonFollowCamera : MonoBehaviour
@@ -130,7 +130,7 @@ public class ThirdPersonFollowCamera : MonoBehaviour
 
     void UpdateFreeLook()
     {
-        // หมุนได้เฉพาะตอนผู้เล่นคุมตัวละครอยู่ (ไม่ได้เปิดเมนู / เลือกด่าน / Upgrade / Pause)
+        // หมุนได้เฉพาะตอนผู้เล่นคุมตัวละครอยู่ (ไม่ได้เปิดเมนู / เลือกด่าน / Pause)
         bool hasControl = Time.timeScale > 0f && Application.isFocused &&
                           (controller == null || !controller.IsMovementLocked);
 
@@ -155,7 +155,8 @@ public class ThirdPersonFollowCamera : MonoBehaviour
         }
 
         // CameraLook ใน PlayerInput.inputactions (เมาส์ขยับ / right stick) ค่าที่ได้เป็นองศาแล้ว
-        Vector2 look = PlayerControls.ReadLook(mouseSensitivity, gamepadSensitivity, playerInput);
+        float sens = LookSensitivity.Normal; // ตัวคูณความไวที่ผู้เล่นตั้ง (Esc > Setting)
+        Vector2 look = PlayerControls.ReadLook(mouseSensitivity * sens, gamepadSensitivity * sens, playerInput);
 
         currentYaw += look.x;
         currentPitch = Mathf.Clamp(currentPitch + (invertY ? look.y : -look.y), minPitch, maxPitch);

@@ -9,7 +9,8 @@ using UnityEngine.UI;
 ///   ไม่ตรง   : แถบกะพริบแดง ล้างลูกศรให้ใส่ใหม่ / กด Q ตอนยังไม่ใส่ลูกศร = ปิด / Esc = ยกเลิก
 /// ระหว่างใส่คำสั่ง ผู้เล่นหยุดเดิน (ปุ่ม WASD ถูกใช้เป็นลูกศร) / กด Tab ค้างอยู่ (เปิด WeaponWheel) จะกด Q ไม่ได้
 /// สูตรทั้งหมดอยู่ใน Resources/CommandBook (ดู CommandBook)
-/// หน้าตาอยู่ใน Prefab Resources/UI/CommandLine (CommandLineView) จัดตำแหน่ง/สีใน Editor ได้
+/// หน้าตา = CommandLineView ที่วางใน MainHUD > CommandLine (Nested Prefab ของ Resources/UI/CommandLine) ปรับใน Editor ได้
+///   Scene ที่ไม่มี MainHUD จะสร้างจาก Resources/UI/CommandLine ให้เอง
 /// คอมโพเนนต์นี้ถูกเพิ่มให้ผู้เล่นอัตโนมัติ (PlayerSystems)
 /// </summary>
 [DisallowMultipleComponent]
@@ -38,6 +39,7 @@ public class CommandLineUI : MonoBehaviour
 
     private CommandLineView view;
     private GameObject root;
+    private bool ownsView; // สร้างแถบเอง (Scene ไม่มี MainHUD) = ต้องลบเองตอนจบ
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => IsTyping = false;
@@ -58,6 +60,14 @@ public class CommandLineUI : MonoBehaviour
         }
     }
 
+    private void Start()
+    {
+        // เปิดทิ้งไว้ใน Editor ตอนจัดหน้าตา: ซ่อนให้เองตอนเริ่มเล่น
+        if (UIPrefabs.FindInScene<CommandLineView>() != null)
+            EnsureUI();
+        SaveLoadUI.HideInScene();
+    }
+
     private void OnDisable()
     {
         if (isOpen)
@@ -66,7 +76,8 @@ public class CommandLineUI : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (root != null)
+        // แถบที่วางไว้ใน MainHUD เป็นของ MainHUD ไม่ลบ
+        if (root != null && ownsView)
             Destroy(root);
     }
 
@@ -195,7 +206,7 @@ public class CommandLineUI : MonoBehaviour
         CommandRecipe recipe = CommandBook.Match(input);
         if (recipe == null)
         {
-            Fail("Unknown command");
+            Fail(view.unknownCommandText);
             return;
         }
 
@@ -240,8 +251,8 @@ public class CommandLineUI : MonoBehaviour
     private void ShowMessage(string text, Color color)
     {
         flashColor = color;
-        flashUntil = Time.unscaledTime + 0.35f;
-        messageUntil = Time.unscaledTime + 1.6f;
+        flashUntil = Time.unscaledTime + view.flashSeconds;
+        messageUntil = Time.unscaledTime + view.messageSeconds;
 
         if (view != null && view.message != null)
         {
@@ -264,7 +275,7 @@ public class CommandLineUI : MonoBehaviour
 
         if (view.panel != null)
         {
-            float t = Mathf.Clamp01((flashUntil - Time.unscaledTime) / 0.35f);
+            float t = Mathf.Clamp01((flashUntil - Time.unscaledTime) / Mathf.Max(0.01f, view.flashSeconds));
             view.panel.color = Color.Lerp(view.panelColor, flashColor, t);
         }
     }
@@ -276,7 +287,7 @@ public class CommandLineUI : MonoBehaviour
         if (root != null)
             return;
 
-        view = UIPrefabs.Spawn(CommandLineView.PrefabName, CommandLineView.BuildDefault);
+        view = UIPrefabs.FindOrSpawn(CommandLineView.PrefabName, CommandLineView.BuildDefault, out ownsView);
         root = view.gameObject;
 
         if (view.message != null)

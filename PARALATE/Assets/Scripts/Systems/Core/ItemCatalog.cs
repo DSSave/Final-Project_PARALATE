@@ -50,7 +50,7 @@ public sealed class ItemDef
 }
 
 /// <summary>
-/// ทะเบียนไอเทมทั้งหมดของเกม (แหล่งข้อมูลเดียว): Inventory, X-Gear, Upgrade Corner และหน้า Pause อ่านจากที่นี่
+/// ทะเบียนไอเทมทั้งหมดของเกม (แหล่งข้อมูลเดียว): Inventory, X-Gear และหน้า Pause อ่านจากที่นี่
 /// เพิ่มไอเทมใหม่ = เพิ่มบรรทัดใน Build() บรรทัดเดียว ไม่ต้องแก้ UI
 /// ไอคอน (ไม่บังคับ): วาง Sprite ชื่อเดียวกับ id ไว้ที่ Resources/Icons/
 /// </summary>
@@ -80,8 +80,8 @@ public static class ItemCatalog
         defs = new Dictionary<string, ItemDef>();
         ordered = new List<ItemDef>();
 
-        Add(Scrap, "Scrap", "Salvaged parts. Used for upgrades and crafting.", ItemCategory.Resource, new Color(0.8f, 0.6f, 0.35f));
-        Add(Metal, "Metal", "Refined metal. Used for crafting ammo.", ItemCategory.Resource, new Color(0.7f, 0.75f, 0.8f));
+        Add(Scrap, "Scrap", "Salvaged parts.", ItemCategory.Resource, new Color(0.8f, 0.6f, 0.35f));
+        Add(Metal, "Metal", "Refined metal.", ItemCategory.Resource, new Color(0.7f, 0.75f, 0.8f));
 
         Add(AmmoRifle, "AK Ammo", "7.62mm rounds for the AK47.", ItemCategory.Ammo, new Color(0.95f, 0.8f, 0.3f));
         Add(AmmoPistol, "USP Ammo", ".45 rounds for the USP.", ItemCategory.Ammo, new Color(0.95f, 0.8f, 0.3f));

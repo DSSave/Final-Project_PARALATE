@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// หน้าตาของแถบ CommandLine (Prefab: Resources/UI/CommandLine)
+/// หน้าตาของแถบ CommandLine (Prefab: Resources/UI/CommandLine วางซ้อนอยู่ใน MainHUD > CommandLine)
 ///   arrowTemplate: รูปลูกศร 1 ตัว (ปิดไว้) ระบบ Clone ตามจำนวนที่กด แล้วหมุนตามทิศ (ต้นแบบชี้ลง = ▽)
 /// </summary>
 public class CommandLineView : MonoBehaviour
@@ -24,6 +24,13 @@ public class CommandLineView : MonoBehaviour
     public Color panelColor = new Color(0f, 0f, 0f, 0.75f);
     public Color errorColor = new Color(0.8f, 0.15f, 0.15f, 0.85f);
     public Color successColor = new Color(0.2f, 0.6f, 1f, 0.85f);
+
+    [Header("ข้อความ / เวลา")]
+    public string unknownCommandText = "Unknown command";
+    [Tooltip("แถบกะพริบสีหลังกดยืนยันกี่วินาที")]
+    [Min(0.01f)] public float flashSeconds = 0.35f;
+    [Tooltip("ข้อความผลลัพธ์ค้างกี่วินาที")]
+    [Min(0f)] public float messageSeconds = 1.6f;
 
     public static CommandLineView BuildDefault()
     {
