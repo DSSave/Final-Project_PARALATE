@@ -16,6 +16,8 @@ public class SceneFlow : ScriptableObject
     [SceneName] public string newGame = "Simulation 1";
 
     [Header("Scene หลัก")]
+    [Tooltip("หน้า Press Any Button (Scene แรกของเกม) กดปุ่มใดๆ แล้วไป Main Menu")]
+    [SceneName] public string title = "PressAnyButton";
     [SceneName] public string mainMenu = "MainMenu";
     [Tooltip("ฮับ (ปุ่ม Back to Base / จบด่านแล้วกลับ)")]
     [SceneName] public string hub = "Base";

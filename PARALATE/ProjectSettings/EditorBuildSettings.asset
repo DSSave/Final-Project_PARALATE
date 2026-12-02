@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/Scenes/TestingGround.unity
     guid: 8124e5870f4fd4c779e7a5f994e84ad1
   - enabled: 1
+    path: Assets/Scenes/PressAnyButton.unity
+    guid: b560cd8ba07e7fd44b00366dd23fa83a
+  - enabled: 1
     path: Assets/Scenes/MainMenu.unity
     guid: 3de09dd5a6e2da6488d6ba4f104fc61e
   - enabled: 1
@@ -23,5 +26,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Simulation 1.unity
     guid: 4af00041ed6179e4fa9661f0728be98d
+  - enabled: 1
+    path: Assets/Scenes/MetroCameraTest.unity
+    guid: 9ed879c6a6195da4bb8c629021d4837c
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 35845fe01580c41289b024647b1d1c53, type: 3}

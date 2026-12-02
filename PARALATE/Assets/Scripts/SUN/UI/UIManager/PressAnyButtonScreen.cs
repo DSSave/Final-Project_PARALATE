@@ -4,8 +4,15 @@ using TMPro;
 
 public class PressAnyButtonScreen : MonoBehaviour
 {
+    [Header("ไปหน้าถัดไป")]
+    [Tooltip("ติ๊ก = Scene แยก (Scene PressAnyButton): กดแล้วโหลด Scene Main Menu ผ่าน LevelManager (Fade + Loading)\n" +
+             "ไม่ติ๊ก = แบบเดิม: สลับ Panel ใน Scene เดียวกัน (ปิด pressAnyButtonPanel เปิด mainMenuPanel)\n" +
+             "ชื่อ Scene ปลายทางอยู่ที่ Resources/SceneFlow.asset > Main Menu")]
+    public bool loadMainMenuScene = false;
+
     [Header("UI References")]
     public GameObject pressAnyButtonPanel;
+    [Tooltip("ใช้เฉพาะแบบสลับ Panel (ไม่ติ๊ก loadMainMenuScene)")]
     public GameObject mainMenuPanel;
 
     [Tooltip("ลาก Text หรือออบเจกต์ข้อความ Press Any Button มาใส่ตรงนี้")]
@@ -50,13 +57,21 @@ public class PressAnyButtonScreen : MonoBehaviour
             pressAnyKeyText.color = finalColor;
         }
 
-        // สลับหน้า Panel
-        if (pressAnyButtonPanel != null) pressAnyButtonPanel.SetActive(false);
-        if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
-
         // เสียงตอนกดปุ่มเข้า Main Menu
         if (AudioManager.Instance != null)
             AudioManager.Instance.PlayUIClick();
+
+        if (loadMainMenuScene)
+        {
+            // Scene แยก: ใช้ LevelManager ตัวเดียวกับทั้งเกม จึงได้จอดำ + หน้า Loading (SceneFader) เหมือนการเปลี่ยน Scene อื่น
+            // Panel ยังเปิดค้างไว้ระหว่างจอค่อยๆ ดำ
+            LevelManager.Instance.LoadMainMenu();
+            return;
+        }
+
+        // แบบเดิม: สลับหน้า Panel ใน Scene เดียวกัน
+        if (pressAnyButtonPanel != null) pressAnyButtonPanel.SetActive(false);
+        if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
     }
 
     // ใช้ Input System ใหม่ (เหมือนส่วนอื่นของโปรเจกต์) แทน Input.anyKeyDown ของระบบเก่า

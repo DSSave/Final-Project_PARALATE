@@ -55,6 +55,7 @@ Unity 6000.5 · URP 17.5 (ย้ายจาก HDRP แล้ว) · Cinemachin
   - WeaponHUD, PauseMenu, CommandLine, SaveSlots และ ScopeOverlay วางซ้อน (Nested Prefab) อยู่ใน `Prefabs/UI/MainHUD` สคริปต์ใช้ตัวใน Scene ก่อน ไม่มีค่อย Spawn (SceneFader อยู่ข้าม Scene จึงโหลดจาก Resources/UI เอง ไม่อยู่ใน MainHUD)
   - ห้าม Rebuild ทับ Prefab ที่ผู้ใช้แก้แล้วโดยไม่ถาม; MonoBehaviour ใน Prefab ต้องอยู่ไฟล์ชื่อเดียวกับคลาส
   - หน้าที่ยังสร้างด้วยโค้ดล้วน (`UIBuilder`): HudToast (`HudToast.Enabled = false` ปิดทั้งเกม), XGearHUD (เฉพาะ Scene ที่ไม่มี MainHUD), เป้า TPS สำรอง (ใช้เมื่อช่อง crosshair ของ PlayerTpsCameraRig ว่าง)
+- **Press Any Button**: Scene แยก `PressAnyButton` (Scene แรกใน Build, ชื่ออยู่ที่ SceneFlow > Title) `PressAnyButtonScreen.loadMainMenuScene` = กดแล้วโหลด MainMenu ผ่าน LevelManager
 - **Main Menu**: ปุ่ม Load Game เปิด `LoadGamePanel` (Prefab SaveSlots + SaveLoadUI mainMenuMode) ใน Scene MainMenu
 - **ฟิลเตอร์ภาพทั้งเกม** (`Systems/Rendering/`): `ParalateScreenFxFeature` (Renderer Feature ใน Renderer Asset) + Volume Component `ParalateScreenFx` (Grain / Distort / สี / PS1 / Scanline / Vignette / Boost) Shader `Hidden/Paralate/ScreenFx`
   - ค่าทั้งเกมอยู่ที่ `Assets/DefaultVolumeProfile.asset` > Paralate Screen FX; เฉพาะห้องใช้ Local Volume

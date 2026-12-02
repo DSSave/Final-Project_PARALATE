@@ -163,7 +163,7 @@ public class LevelManager : MonoBehaviour
     {
         TimeScaleCoordinator.Reset();
 
-        if (scene.name == SceneNames.MainMenu)
+        if (scene.name == SceneNames.MainMenu || scene.name == SceneNames.Title)
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;

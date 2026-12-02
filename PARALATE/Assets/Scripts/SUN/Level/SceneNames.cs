@@ -4,6 +4,8 @@
 /// </summary>
 public static class SceneNames
 {
+    /// <summary>หน้า Press Any Button (Scene แรกของเกม)</summary>
+    public static string Title => SceneFlow.Current.title;
     public static string MainMenu => SceneFlow.Current.mainMenu;
     public static string Base => SceneFlow.Current.hub;
 
