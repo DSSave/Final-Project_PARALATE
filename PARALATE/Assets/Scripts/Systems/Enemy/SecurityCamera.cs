@@ -371,9 +371,9 @@ public class SecurityCamera : MonoBehaviour, IShootable
             }
 
             if (actAsEnemyEyes)
-                enemy.ReceiveSpotterReport(playerPosition, chaseTimePerReport); // ไล่ล่าผู้เล่นตรงๆ
+                enemy.ReceiveSpotterReport(playerPosition, chaseTimePerReport, AlertState.PointSource.Camera); // ไล่ล่าผู้เล่นตรงๆ
             else
-                enemy.ReceiveReinforcement(playerPosition);                     // แบบเดิม: ไปตรวจจุดที่เห็น
+                enemy.ReceiveReinforcement(playerPosition, AlertState.PointSource.Camera);                     // แบบเดิม: ไปตรวจจุดที่เห็น
         }
     }
 

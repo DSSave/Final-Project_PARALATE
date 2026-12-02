@@ -25,6 +25,7 @@ GameObject:
   - component: {fileID: 5085763741366664558}
   - component: {fileID: 7224967869095855874}
   - component: {fileID: 3744861728583840570}
+  - component: {fileID: 1336445278322725887}
   m_Layer: 11
   m_Name: EnemyAK47
   m_TagString: Untagged
@@ -87,6 +88,7 @@ MonoBehaviour:
   healthBarFill: {fileID: 1719189411452499469}
   healthCanvas: {fileID: 2263936238131679322}
   onDeath: 0
+  chokeHoldSeconds: 3
 --- !u!114 &3831700900276834782
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -378,21 +380,31 @@ MonoBehaviour:
   walkingSetting:
     priority: 1
     alertPoints: 1
+    forceSuspicious: 0
   sprintingSetting:
     priority: 3
     alertPoints: 4
+    forceSuspicious: 0
   shootingSetting:
     priority: 4
     alertPoints: 6
+    forceSuspicious: 0
   whistlingSetting:
     priority: 2
     alertPoints: 2
+    forceSuspicious: 0
   throwingSetting:
     priority: 2
     alertPoints: 2
+    forceSuspicious: 0
   bulletHitWallSetting:
     priority: 2
     alertPoints: 4
+    forceSuspicious: 0
+  glassBreakSetting:
+    priority: 5
+    alertPoints: 0
+    forceSuspicious: 1
 --- !u!114 &638612901475893421
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -465,6 +477,24 @@ MonoBehaviour:
   replanInterval: 0.2
   lowHealthThreshold: 0.35
   debugPlans: 0
+--- !u!114 &1336445278322725887
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3961821848214297913}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a1409a08bbae63409112723223e6525, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AlertIndicatorTarget
+  showIndicator: 1
+  showWhenOffscreen: 1
+  anchor: {fileID: 0}
+  heightOffset: 0.4
+  extraOffset: {x: 0, y: 0, z: 0}
+  scale: 1
 --- !u!1 &8609878186299663744
 GameObject:
   m_ObjectHideFlags: 0

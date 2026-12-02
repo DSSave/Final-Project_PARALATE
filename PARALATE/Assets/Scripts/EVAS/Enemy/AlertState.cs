@@ -21,6 +21,16 @@ public class AlertState : MonoBehaviour
         Return
     }
 
+    /// <summary>แต้มล่าสุดมาจากไหน (ใช้แสดงผล เช่น Alert Indicator: เห็น = เส้นทึบ / ได้ยิน = เส้นประ / กล้อง = ไอคอนกล้อง)</summary>
+    public enum PointSource
+    {
+        None,
+        Sight,   // เห็นผู้เล่นเอง
+        Sound,   // ได้ยิน Noise (EnemyNoiseSensor)
+        Camera,  // กล้องวงจรปิดรายงาน (SecurityCamera)
+        Ally     // เพื่อนศัตรูเรียก / ระบบอื่นสั่งไล่ล่า
+    }
+
     [Header("References")]
     [SerializeField] private FieldOfView fieldOfView;
     [SerializeField] private EnemyController enemyController;
@@ -72,8 +82,20 @@ public class AlertState : MonoBehaviour
     //public float NeutralPoint => neutralPoint;
     //public float SuspiciousPoint => suspiciousPoint;
     public float CurrentTotalPoint => neutralPoint + suspiciousPoint;
-    //public float NeutralToSuspiciousPoint => neutralToSuspiciousPoint;
-    //public float SuspiciousToAlertPoint => suspiciousToAlertPoint;
+
+    // ---- อ่านอย่างเดียว ให้ HUD (AlertIndicatorHUD) แบ่งสัญลักษณ์ตามเกณฑ์ของศัตรูตัวนี้ ----
+    /// <summary>แต้มช่วงแรก (Neutral → Suspicious)</summary>
+    public float NeutralToSuspiciousPoint => neutralToSuspiciousPoint;
+    /// <summary>แต้มช่วงหลัง (Suspicious → Alert)</summary>
+    public float SuspiciousToAlertPoint => suspiciousToAlertPoint;
+    /// <summary>จำนวนครั้งที่ศัตรูตัวนี้เคย Alert (Paranoid รายตัว)</summary>
+    public int ParanoidLevel => paranoidLevel;
+    /// <summary>Paranoid ถึงระดับนี้ = ได้ยินอะไรก็ Alert ทันที</summary>
+    public int InstantAlertThreshold => instantAlertThreshold;
+    /// <summary>แต้มล่าสุดมาจากไหน (รีเซ็ตเป็น None เมื่อแต้มหมด)</summary>
+    public PointSource LastPointSource { get; private set; }
+    /// <summary>ยังไม่ตาย (ไม่มี EnemyHealth = ถือว่ายังอยู่)</summary>
+    public bool IsAliveEnemy => health == null || !health.IsDead;
     //public Vector3 LastKnownPlayerPosition => lastKnownPlayerPosition;
     public AlertAIState CurrentState => currentState;
     public Vector3 LastKnownPlayerPosition => lastKnownPlayerPosition;
@@ -92,6 +114,9 @@ public class AlertState : MonoBehaviour
     /// <summary>ศัตรูตัวหนึ่งเพิ่งเข้าสถานะ Alert/Chasing (จากสถานะที่ไม่ใช่ Alert)</summary>
     public static event System.Action<AlertState> AlertStarted;
 
+    /// <summary>ศัตรูตัวหนึ่งเปลี่ยนสถานะ (ตัวศัตรู, สถานะเก่า, สถานะใหม่) ยิงทุกครั้งที่เปลี่ยน</summary>
+    public static event System.Action<AlertState, AlertAIState, AlertAIState> StateChanged;
+
     private EnemyHealth health;
 
     /// <summary>กำลัง Alert และยังไม่ตาย</summary>
@@ -102,6 +127,7 @@ public class AlertState : MonoBehaviour
     {
         active.Clear();
         AlertStarted = null;
+        StateChanged = null;
     }
 
     private void OnEnable()
@@ -196,6 +222,7 @@ public class AlertState : MonoBehaviour
         neutralPoint = 0f;
         suspiciousPoint = 0f;
         returnDecreaseTimer = 0f;
+        LastPointSource = PointSource.None;
         SetState(AlertAIState.Neutral);
         GetComponent<GoapAgent>()?.SetCombatActive(false);
     }
@@ -206,6 +233,7 @@ public class AlertState : MonoBehaviour
             return;
 
         lastKnownPlayerPosition = sourcePosition;
+        LastPointSource = PointSource.Sound;
 
         if (paranoidLevel >= instantAlertThreshold)
         {
@@ -230,19 +258,25 @@ public class AlertState : MonoBehaviour
         if (IsAlert)
             return;
 
+        LastPointSource = PointSource.Sound;
         neutralPoint = Mathf.Max(neutralPoint, neutralToSuspiciousPoint);
         returnDecreaseTimer = 0f;
         EnterSuspicious();
     }
 
-    public void ReceiveReinforcement(Vector3 sourcePosition)
+    /// <param name="source">ใครเรียก (ใช้แสดงผลเท่านั้น) ค่าเริ่ม Ally / กล้องวงจรปิดส่ง Camera</param>
+    public void ReceiveReinforcement(Vector3 sourcePosition, PointSource source = PointSource.Ally)
     {
         // ศัตรูที่ถูกรัดคอจนร่างหาย (ปิดวัตถุไปแล้ว) ห้ามสั่งเดิน
         if (PlayerHealth.PlayerIsDead || !isActiveAndEnabled)
             return;
 
         lastKnownPlayerPosition = sourcePosition;
-        if (!IsAlert) EnterAlert();
+        if (!IsAlert)
+        {
+            LastPointSource = source;
+            EnterAlert();
+        }
     }
 
     /// <summary>
@@ -250,12 +284,14 @@ public class AlertState : MonoBehaviour
     /// เข้า Alert แล้วไล่ล่าผู้เล่นทันทีอย่างน้อย minimumChaseTime วินาที เหมือนศัตรูเห็นเอง
     /// เติมแต้มให้เต็ม เพื่อไม่ให้ระบบลดแต้ม (Return) รีเซ็ตกลับ Neutral ทันทีที่ตัวเองยังไม่เห็นผู้เล่น
     /// </summary>
-    public void ReceiveSpotterReport(Vector3 playerPosition, float minimumChaseTime)
+    /// <param name="source">ใครรายงาน (ใช้แสดงผลเท่านั้น) ค่าเริ่ม Ally / กล้องวงจรปิดส่ง Camera</param>
+    public void ReceiveSpotterReport(Vector3 playerPosition, float minimumChaseTime, PointSource source = PointSource.Ally)
     {
         if (!isActiveAndEnabled || (health != null && health.IsDead) || PlayerHealth.PlayerIsDead)
             return;
 
         lastKnownPlayerPosition = playerPosition;
+        LastPointSource = source;
         neutralPoint = neutralToSuspiciousPoint;
         suspiciousPoint = suspiciousToAlertPoint;
         returnDecreaseTimer = 0f;
@@ -294,6 +330,9 @@ public class AlertState : MonoBehaviour
     private void AddSeenPlayerPoint(float amount)
     {
         // เห็นด้วยตา: ได้ผลจาก Paranoid ทั้งด่าน (ทั้งฐานตื่นตัว มองเห็นแล้วจับได้ไวขึ้น)
+        if (currentState != AlertAIState.Chasing)
+            LastPointSource = PointSource.Sight;
+
         AddStatePoint(amount * LevelParanoia.GainMultiplier);
     }
 
@@ -510,6 +549,8 @@ public class AlertState : MonoBehaviour
 
         if (!wasAlert && IsAlert)
             AlertStarted?.Invoke(this);
+
+        StateChanged?.Invoke(this, previousState, currentState);
 
         if (logStateChanges)
             Debug.Log($"{name} Alert State: {previousState} -> {currentState}", this);

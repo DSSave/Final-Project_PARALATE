@@ -22,6 +22,7 @@ public static class UIPrefabBaker
         (SaveSlotsView.PrefabName, () => SaveSlotsView.BuildDefault()),
         (ScopeOverlayView.PrefabName, () => ScopeOverlayView.BuildDefault()),
         (SceneFaderView.PrefabName, () => SceneFaderView.BuildDefault()),
+        (AlertIndicatorView.PrefabName, () => AlertIndicatorView.BuildDefault()),
     };
 
     [MenuItem("Tools/Paralate/UI/Create Missing UI Prefabs")]
@@ -61,6 +62,9 @@ public static class UIPrefabBaker
             Component view = build();
             GameObject go = view.gameObject;
             go.name = name;
+            // Canvas ที่สร้างใน Editor ยังไม่ถูก CanvasScaler ตั้งขนาด (Scale = 0) ถ้าบันทึกไปตรงๆ
+            // เอาไปวางซ้อนใน MainHUD แล้วจะมองไม่เห็น: ตั้งเป็น 1 ก่อนบันทึก
+            go.transform.localScale = Vector3.one;
             PrefabUtility.SaveAsPrefabAsset(go, path);
             UnityEngine.Object.DestroyImmediate(go);
             report += $"{name}: สร้างแล้ว → {path}\n";
@@ -82,6 +86,9 @@ public static class UIPrefabBaker
         created |= WriteSprite("UI_Circle", UIBuilderTextures.Circle(128));
         created |= WriteSprite("UI_Triangle", UIBuilderTextures.Triangle(64, 48));
         created |= WriteSprite(ScopeOverlayView.LensSpriteName, ScopeOverlayView.CreateLensTexture(1024));
+        // Alert Indicator: ลุค PS1 ใช้ Filter Point / เส้นประต่อกันแบบ Tiled ต้อง Wrap Repeat
+        created |= WriteSprite(AlertIndicatorView.DashSpriteName, AlertIndicatorView.CreateDashTexture(), FilterMode.Point, TextureWrapMode.Repeat);
+        created |= WriteSprite(AlertIndicatorView.RingSpriteName, AlertIndicatorView.CreateRingTexture(), FilterMode.Point);
 
         if (created)
             AssetDatabase.Refresh();
@@ -89,7 +96,8 @@ public static class UIPrefabBaker
         UIBuilder.ClearSpriteCache();
     }
 
-    private static bool WriteSprite(string name, Texture2D texture)
+    private static bool WriteSprite(string name, Texture2D texture,
+        FilterMode filter = FilterMode.Bilinear, TextureWrapMode wrap = TextureWrapMode.Clamp)
     {
         string path = $"{Folder}/{name}.png";
         if (File.Exists(path))
@@ -104,6 +112,10 @@ public static class UIPrefabBaker
         importer.spriteImportMode = SpriteImportMode.Single;
         importer.alphaIsTransparency = true;
         importer.mipmapEnabled = false;
+        importer.filterMode = filter;
+        importer.wrapMode = wrap;
+        if (filter == FilterMode.Point)
+            importer.textureCompression = TextureImporterCompression.Uncompressed; // รูปเล็กมาก บีบอัดแล้วเพี้ยน
         importer.SaveAndReimport();
         return true;
     }

@@ -45,13 +45,16 @@ Unity 6000.5 · URP 17.5 (ย้ายจาก HDRP แล้ว) · Cinemachin
   - การมองของศัตรูถูกบังด้วยเลเยอร์ `Obstacle` เท่านั้น → กระจก/ตาข่าย = Collider ทึบเลเยอร์อื่น (ตาข่ายที่ยิงทะลุได้ใช้ `Ignore Raycast`)
   - `BreakableGlass` (Prefab `Prefabs/GameInteract/GlassPane`): ยิง `shotsToBreak` นัดแตก → เสียง `glass_break` + Noise `GlassBreak` → `AlertState.RaiseToSuspicious` (ไม่ข้ามไป Alert)
     Noise ประเภทใหม่ที่ต้องการผลแบบนี้ให้ติ๊ก `forceSuspicious` ใน NoiseSetting ของ EnemyNoiseSensor
+  - **Alert Indicator** (GDD หมวด Enemy AI / HUD): Prefab `Resources/UI/AlertIndicator` (AlertIndicatorView = หน้าตา + AlertIndicatorHUD = จังหวะ) วางใต้ MainHUD เฉพาะ Scene ที่ต้องการ (ตอนนี้ MainMetro) ไม่มี = ไม่แสดง
+    ค่ารายตัวบนศัตรู: `AlertIndicatorTarget` (ใส่ใน EnemyAK47.prefab แล้ว) / AlertState มี `StateChanged`, `LastPointSource` (Sight/Sound/Camera/Ally), เกณฑ์ 2 ค่าแบบอ่านอย่างเดียว
+    Prefab สร้างจาก Canvas: ต้องตั้ง Scale = 1 ก่อนวางซ้อน (UIPrefabBaker ทำให้แล้ว)
   - Paranoid 2 ชั้น: รายตัว (`AlertState.paranoidLevel`) + ทั้งด่าน (`LevelParanoia`, ค่าใน `Resources/ParanoiaSettings.asset`) ทั้งด่านเริ่ม 0 ทุกครั้งที่โหลดฉาก
 - **Input**: `PlayerInput.inputactions` map "Player" อ่านผ่าน `PlayerControls`
   - ความไวเมาส์: `LookSensitivity.Normal` (กล้อง TPS / ThirdPersonFollow / Eye Wide) และ `.Zoom` (เล็งไหล่ / สโคป) เป็นตัวคูณค่าใน Inspector ตั้งใน Esc > Setting > Mouse Sensitivity (PlayerPrefs) กล้องใหม่ที่ใช้ `PlayerControls.ReadLook` ต้องคูณค่านี้
 - **UI**: ผู้ใช้ต้องปรับหน้าตาใน Editor ได้เสมอ → หน้าต่างใหม่ให้ทำเป็น View + Prefab ใน `Assets/Resources/UI/`
   - View (`Systems/UI/Views/*View.cs`) = ช่องอ้างอิงปุ่ม/ข้อความ + `BuildDefault()` หน้าตาเริ่มต้น; สคริปต์การทำงานเรียก `UIPrefabs.Spawn` แล้วเติมข้อมูล/ผูกปุ่ม
   - รายการที่ซ้ำใช้ Template (วัตถุที่ปิดไว้ใน Prefab) + `UIPrefabs.Clone`
-  - Prefab ปัจจุบัน: WeaponHUD, CommandLine, PauseMenu, SaveSlots, ScopeOverlay, SceneFader (สร้าง/รีเซ็ตที่ Tools > Paralate > UI)
+  - Prefab ปัจจุบัน: WeaponHUD, CommandLine, PauseMenu, SaveSlots, ScopeOverlay, SceneFader, AlertIndicator (สร้าง/รีเซ็ตที่ Tools > Paralate > UI)
   - WeaponHUD, PauseMenu, CommandLine, SaveSlots และ ScopeOverlay วางซ้อน (Nested Prefab) อยู่ใน `Prefabs/UI/MainHUD` สคริปต์ใช้ตัวใน Scene ก่อน ไม่มีค่อย Spawn (SceneFader อยู่ข้าม Scene จึงโหลดจาก Resources/UI เอง ไม่อยู่ใน MainHUD)
   - ห้าม Rebuild ทับ Prefab ที่ผู้ใช้แก้แล้วโดยไม่ถาม; MonoBehaviour ใน Prefab ต้องอยู่ไฟล์ชื่อเดียวกับคลาส
   - หน้าที่ยังสร้างด้วยโค้ดล้วน (`UIBuilder`): HudToast (`HudToast.Enabled = false` ปิดทั้งเกม), XGearHUD (เฉพาะ Scene ที่ไม่มี MainHUD), เป้า TPS สำรอง (ใช้เมื่อช่อง crosshair ของ PlayerTpsCameraRig ว่าง)
