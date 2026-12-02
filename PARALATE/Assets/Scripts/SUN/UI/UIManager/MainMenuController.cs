@@ -59,7 +59,13 @@ public class MainMenuController : MonoBehaviour
             return;
 
         isOptionsLoading = true;
-        operation.completed += _ => isOptionsLoading = false;
+        operation.completed += HandleOptionsLoaded;
+    }
+
+    private void HandleOptionsLoaded(AsyncOperation operation)
+    {
+        operation.completed -= HandleOptionsLoaded;
+        isOptionsLoading = false;
     }
 
     public void OnExitPressed()

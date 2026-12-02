@@ -98,13 +98,28 @@ public class KnockoutSystem : MonoBehaviour
             promptUI = FindAnyObjectByType<KnockoutPromptUI>(FindObjectsInactive.Include);
     }
 
+    void OnEnable()
+    {
+        PlayerHealth.Died += HandlePlayerDied;
+    }
+
     void OnDisable()
     {
+        PlayerHealth.Died -= HandlePlayerDied;
+
         if (state != State.Idle)
             Release(false);
 
         SetPromptVisible(false);
         promptUI?.EndCountdown();
+    }
+
+    private void HandlePlayerDied()
+    {
+        if (state != State.Idle)
+            Release(false);
+
+        SetPromptVisible(false);
     }
 
     void Update()

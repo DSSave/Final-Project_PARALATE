@@ -10,12 +10,6 @@ public class CameraZone : MonoBehaviour
     public CinemachineCamera virtualCamera;
 
     [Header("Priority")]
-    // ตัวนับการเปิดกล้อง: โซนที่เปิดทีหลังจะได้ priority สูงกว่าโซนที่ทับซ้อนกันเสมอ
-    // priority ของกล้องห้อง = activePriority + ตัวนับ (วนกลับเมื่อถึง ROOM_TIER_MAX)
-    // ต้องต่ำกว่ากล้องพิเศษ เช่น ActionCamera (1000) และ First Person Scope (2000)
-    protected static int activationCounter = 0;
-    protected const int ROOM_TIER_MAX = 900;
-
     public int inactivePriority = 0;
     public int activePriority = 20;
 
@@ -87,6 +81,39 @@ public class CameraZone : MonoBehaviour
         occupiedZones.Remove(this);
     }
 
+    private static CameraZone CurrentCameraZone
+    {
+        get
+        {
+            for (int i = occupiedZones.Count - 1; i >= 0; i--)
+            {
+                if (occupiedZones[i].virtualCamera != null)
+                    return occupiedZones[i];
+            }
+
+            return null;
+        }
+    }
+
+    // ให้กล้องของโซนล่าสุดเท่านั้น active จึงไม่มี priority เก่าค้างเมื่อ counter วนกลับ
+    private static void RefreshCameraPriorities()
+    {
+        CameraZone current = CurrentCameraZone;
+
+        for (int i = 0; i < activeZones.Count; i++)
+        {
+            CameraZone zone = activeZones[i];
+            if (zone != null && zone.virtualCamera != null)
+                zone.virtualCamera.Priority.Value = zone.inactivePriority;
+        }
+
+        if (current == null)
+            return;
+
+        current.ApplyBlend();
+        current.virtualCamera.Priority.Value = current.activePriority;
+    }
+
     // เก็บค่า Default Blend เดิมของ Brain ไว้ ให้ห้องที่ไม่ได้ Override กลับมาใช้ค่าเดิม
     private static CinemachineBrain trackedBrain;
     private static CinemachineBlendDefinition originalBlend;
@@ -103,6 +130,9 @@ public class CameraZone : MonoBehaviour
     private static void ResetStatics()
     {
         occupiedZones.Clear();
+        activeZones.Clear();
+        trackedBrain = null;
+        ForceCut = false;
     }
 
     protected virtual void OnEnable()
@@ -186,17 +216,9 @@ public class CameraZone : MonoBehaviour
     {
         MarkOccupied();
 
-        if (virtualCamera == null)
-            return;
+        RefreshCameraPriorities();
 
-        ApplyBlend();
-
-        int range = Mathf.Max(1, ROOM_TIER_MAX - activePriority);
-        activationCounter = activationCounter % range + 1;
-
-        virtualCamera.Priority.Value = activePriority + activationCounter;
-
-        if (debugLog)
+        if (debugLog && virtualCamera != null)
             Debug.Log($"{name}: เปิดกล้อง {virtualCamera.name}, Priority = {virtualCamera.Priority.Value}", this);
     }
 
@@ -222,14 +244,11 @@ public class CameraZone : MonoBehaviour
         playerColliders.Remove(other);
 
         if (playerColliders.Count == 0)
-            MarkLeft();
-
-        if (playerColliders.Count == 0 &&
-            virtualCamera != null)
         {
-            virtualCamera.Priority.Value = inactivePriority;
+            MarkLeft();
+            RefreshCameraPriorities();
 
-            if (debugLog)
+            if (debugLog && virtualCamera != null)
                 Debug.Log($"{name}: ปิดกล้อง {virtualCamera.name} (ผู้เล่นออกจากโซน)", this);
         }
     }
@@ -278,9 +297,7 @@ public class CameraZone : MonoBehaviour
     {
         playerColliders.Clear();
         MarkLeft();
-
-        if (virtualCamera != null)
-            virtualCamera.Priority.Value = inactivePriority;
+        RefreshCameraPriorities();
 
         if (debugLog)
             Debug.Log($"{name}: ปิดกล้องโดยบังคับ (ผู้เล่นถูกวาร์ปออกไป)", this);
@@ -304,11 +321,12 @@ public class CameraZone : MonoBehaviour
 
     protected virtual void OnDisable()
     {
+        if (virtualCamera != null)
+            virtualCamera.Priority.Value = inactivePriority;
+
         activeZones.Remove(this);
         playerColliders.Clear();
         MarkLeft();
-
-        if (virtualCamera != null)
-            virtualCamera.Priority.Value = inactivePriority;
+        RefreshCameraPriorities();
     }
 }

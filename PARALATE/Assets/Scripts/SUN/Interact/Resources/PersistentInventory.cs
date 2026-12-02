@@ -17,6 +17,13 @@ public class PersistentInventory : MonoBehaviour
 
     private const string SaveKey = "Inventory_v1";
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+        OnChanged = null;
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void EnsureExists()
     {
