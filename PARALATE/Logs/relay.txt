@@ -1834,3 +1834,87 @@
 [2026-12-01T08:57:37.828Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
 [2026-12-01T08:57:38.353Z] [INFO] log Unity client connected with ID: editor-33708-5k7l5c (relay 1.0.12-build.100)
 [2026-12-01T08:57:38.353Z] [INFO] connection.established clientId=editor-33708-5k7l5c port=9001
+[2026-12-01T09:15:51.749Z] [INFO] log Shutdown request received from client editor-33708-5k7l5c
+[2026-12-01T09:15:51.751Z] [INFO] log Unity client requested immediate shutdown - shutting down now, reason: Shutdown requested by client
+[2026-12-01T09:15:51.755Z] [INFO] log Shutdown: Initiating graceful shutdown: Shutdown requested by client
+[2026-12-01T09:54:47.943Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=28768
+[2026-12-01T09:54:47.944Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-12-01T09:54:47.958Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=121 bundledCAs=118
+[2026-12-01T09:54:47.959Z] [INFO] log Starting relay server...
+[2026-12-01T09:54:47.959Z] [INFO] log Command line arguments: ["bun","B:/~BUN/root/relay_win.exe","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","28768","--shutdown-delay","180","--log-dir","E:\\ParaLateFinal\\Final-Project_PARALATE\\PARALATE\\Logs"]
+[2026-12-01T09:54:47.959Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"28768","shutdownDelaySeconds":180}
+[2026-12-01T09:54:47.959Z] [INFO] log Initializing relay components...
+[2026-12-01T09:54:47.960Z] [INFO] log Creating RelayEditor...
+[2026-12-01T09:54:47.967Z] [INFO] log WebSocket server started
+[2026-12-01T09:54:47.968Z] [INFO] log Relay server initialization completed
+[2026-12-01T09:54:47.968Z] [INFO] log MCP Client initialized at port: 9002
+[2026-12-01T09:54:47.972Z] [WARN] log [shell-env] Shell environment did not contain a PATH variable
+[2026-12-01T09:54:47.972Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-12-01T09:54:48.474Z] [INFO] log Unity client connected with ID: editor-28768-foo0vo (relay 1.0.12-build.100)
+[2026-12-01T09:54:48.474Z] [INFO] connection.established clientId=editor-28768-foo0vo port=9001
+[2026-12-01T09:56:31.604Z] [INFO] log Shutdown request received from client editor-28768-foo0vo
+[2026-12-01T09:56:31.605Z] [INFO] log Unity client requested immediate shutdown - shutting down now, reason: Shutdown requested by client
+[2026-12-01T09:56:31.606Z] [INFO] log Shutdown: Initiating graceful shutdown: Shutdown requested by client
+[2026-12-01T10:34:35.661Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=28920
+[2026-12-01T10:34:35.662Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-12-01T10:34:35.674Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=121 bundledCAs=118
+[2026-12-01T10:34:35.675Z] [INFO] log Starting relay server...
+[2026-12-01T10:34:35.675Z] [INFO] log Command line arguments: ["bun","B:/~BUN/root/relay_win.exe","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","28920","--shutdown-delay","180","--log-dir","E:\\ParaLateFinal\\Final-Project_PARALATE\\PARALATE\\Logs"]
+[2026-12-01T10:34:35.675Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"28920","shutdownDelaySeconds":180}
+[2026-12-01T10:34:35.676Z] [INFO] log Initializing relay components...
+[2026-12-01T10:34:35.676Z] [INFO] log Creating RelayEditor...
+[2026-12-01T10:34:35.681Z] [INFO] log WebSocket server started
+[2026-12-01T10:34:35.684Z] [INFO] log Relay server initialization completed
+[2026-12-01T10:34:35.684Z] [INFO] log MCP Client initialized at port: 9002
+[2026-12-01T10:34:35.688Z] [WARN] log [shell-env] Shell environment did not contain a PATH variable
+[2026-12-01T10:34:35.689Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-12-01T10:34:36.245Z] [INFO] log Unity client connected with ID: editor-28920-7sx5cp (relay 1.0.12-build.100)
+[2026-12-01T10:34:36.245Z] [INFO] connection.established clientId=editor-28920-7sx5cp port=9001
+[2026-12-01T10:58:13.663Z] [INFO] log Shutdown request received from client editor-28920-7sx5cp
+[2026-12-01T10:58:13.664Z] [INFO] log Unity client requested immediate shutdown - shutting down now, reason: Shutdown requested by client
+[2026-12-01T10:58:13.665Z] [INFO] log Shutdown: Initiating graceful shutdown: Shutdown requested by client
+[2026-12-01T11:33:03.701Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=38244
+[2026-12-01T11:33:03.702Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-12-01T11:33:03.715Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=121 bundledCAs=118
+[2026-12-01T11:33:03.715Z] [INFO] log Starting relay server...
+[2026-12-01T11:33:03.715Z] [INFO] log Command line arguments: ["bun","B:/~BUN/root/relay_win.exe","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","38244","--shutdown-delay","180","--log-dir","E:\\ParaLateFinal\\Final-Project_PARALATE\\PARALATE\\Logs"]
+[2026-12-01T11:33:03.715Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"38244","shutdownDelaySeconds":180}
+[2026-12-01T11:33:03.716Z] [INFO] log Initializing relay components...
+[2026-12-01T11:33:03.716Z] [INFO] log Creating RelayEditor...
+[2026-12-01T11:33:03.723Z] [INFO] log WebSocket server started
+[2026-12-01T11:33:03.724Z] [INFO] log Relay server initialization completed
+[2026-12-01T11:33:03.724Z] [INFO] log MCP Client initialized at port: 9002
+[2026-12-01T11:33:03.727Z] [WARN] log [shell-env] Shell environment did not contain a PATH variable
+[2026-12-01T11:33:03.729Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-12-01T11:33:04.292Z] [INFO] log Unity client connected with ID: editor-38244-njvqpz (relay 1.0.12-build.100)
+[2026-12-01T11:33:04.292Z] [INFO] connection.established clientId=editor-38244-njvqpz port=9001
+[2026-12-01T18:45:42.755Z] [INFO] log Domain reload signal received from client editor-38244-njvqpz
+[2026-12-01T18:45:42.756Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-12-01T18:45:42.756Z] [DEBUG] acp.queue.pause depth=0
+[2026-12-01T18:45:43.684Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-12-01T18:45:43.684Z] [DEBUG] acp.queue.pause depth=0
+[2026-12-01T18:45:43.684Z] [INFO] log Client disconnected - blocking and caching for recovery
+[2026-12-01T18:45:43.684Z] [WARN] connection.lost clientId=null
+[2026-12-01T18:45:43.685Z] [WARN] log Client disconnected - sessions will persist until auto-shutdown, reason: Client disconnected
+[2026-12-01T18:45:43.685Z] [INFO] log Auto-shutdown timer started due to client disconnection
+[2026-12-01T18:45:53.724Z] [DEBUG] log Relay->Editor communication is unblocked
+[2026-12-01T18:45:53.724Z] [INFO] log Unity client connected with ID: editor-38244-zhkhl5 (relay 1.0.12-build.100)
+[2026-12-01T18:45:53.724Z] [INFO] connection.established clientId=editor-38244-zhkhl5 port=9001
+[2026-12-01T18:50:04.153Z] [INFO] log Shutdown request received from client editor-38244-zhkhl5
+[2026-12-01T18:50:04.154Z] [INFO] log Unity client requested immediate shutdown - shutting down now, reason: Shutdown requested by client
+[2026-12-01T18:50:04.155Z] [INFO] log Shutdown: Initiating graceful shutdown: Shutdown requested by client
+[2026-12-02T05:28:54.873Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=20340
+[2026-12-02T05:28:54.873Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-12-02T05:28:54.886Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=121 bundledCAs=118
+[2026-12-02T05:28:54.886Z] [INFO] log Starting relay server...
+[2026-12-02T05:28:54.886Z] [INFO] log Command line arguments: ["bun","B:/~BUN/root/relay_win.exe","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","20340","--shutdown-delay","180","--log-dir","E:\\ParaLateFinal\\Final-Project_PARALATE\\PARALATE\\Logs"]
+[2026-12-02T05:28:54.886Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"20340","shutdownDelaySeconds":180}
+[2026-12-02T05:28:54.888Z] [INFO] log Initializing relay components...
+[2026-12-02T05:28:54.888Z] [INFO] log Creating RelayEditor...
+[2026-12-02T05:28:54.896Z] [INFO] log WebSocket server started
+[2026-12-02T05:28:54.896Z] [INFO] log Relay server initialization completed
+[2026-12-02T05:28:54.896Z] [INFO] log MCP Client initialized at port: 9002
+[2026-12-02T05:28:54.900Z] [WARN] log [shell-env] Shell environment did not contain a PATH variable
+[2026-12-02T05:28:54.901Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-12-02T05:28:55.408Z] [INFO] log Unity client connected with ID: editor-20340-0msl5s (relay 1.0.12-build.100)
+[2026-12-02T05:28:55.408Z] [INFO] connection.established clientId=editor-20340-0msl5s port=9001
