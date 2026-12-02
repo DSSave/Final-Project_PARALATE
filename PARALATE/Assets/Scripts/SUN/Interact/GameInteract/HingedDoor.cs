@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.AI;
 
 /// <summary>
 /// ประตูบานพับ (เปิดแบบหมุนรอบบานพับ) กด E ที่ประตูเพื่อเปิด/ปิด
@@ -64,6 +65,7 @@ public class HingedDoor : MonoBehaviour, IInteractable
     private float targetAngle;
     private Coroutine motion;
     private float closeAt = -1f;
+    private NavMeshObstacle navMeshObstacle;
 
     private bool lockBroken; // ยิงลูกบิดพังแล้ว = ไม่ล็อกอีกเลย
     private int knobHits;
@@ -110,6 +112,16 @@ public class HingedDoor : MonoBehaviour, IInteractable
     private void Awake()
     {
         closedRotation = transform.localRotation;
+        navMeshObstacle = GetComponentInChildren<NavMeshObstacle>(true);
+
+        if (navMeshObstacle == null)
+        {
+            Transform panel = transform.Find("Panel");
+            GameObject obstacleHost = panel != null ? panel.gameObject : gameObject;
+            navMeshObstacle = obstacleHost.AddComponent<NavMeshObstacle>();
+        }
+
+        SetNavMeshBlocked(true);
     }
 
     private void Update()
@@ -211,6 +223,8 @@ public class HingedDoor : MonoBehaviour, IInteractable
 
     private void StartMotion(AudioClip clip, string libraryName)
     {
+        SetNavMeshBlocked(false);
+
         if (clip != null) AudioManager.PlayPickup(clip, transform.position);
         else SfxLibrary.Play(libraryName, transform.position);
 
@@ -230,6 +244,17 @@ public class HingedDoor : MonoBehaviour, IInteractable
         }
 
         motion = null;
+        SetNavMeshBlocked(Mathf.Approximately(targetAngle, 0f));
+    }
+
+    private void SetNavMeshBlocked(bool blocked)
+    {
+        if (navMeshObstacle == null)
+            return;
+
+        navMeshObstacle.carving = true;
+        navMeshObstacle.carveOnlyStationary = false;
+        navMeshObstacle.enabled = blocked;
     }
 
 #if UNITY_EDITOR

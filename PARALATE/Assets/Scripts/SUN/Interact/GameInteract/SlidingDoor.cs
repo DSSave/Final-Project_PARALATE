@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class SlidingDoor : MonoBehaviour, IInteractPromptSource
 {
@@ -29,20 +30,27 @@ public class SlidingDoor : MonoBehaviour, IInteractPromptSource
     private Vector3 closedPosition;
     private Vector3 openPosition;
     private Coroutine doorSequenceCoroutine;
+    private NavMeshObstacle navMeshObstacle;
 
     private string lockedPromptText;
     private int lockedPromptLevel = -1;
 
     void Awake()
     {
-        if (interactZones == null)
-            return;
-
-        for (int i = 0; i < interactZones.Length; i++)
+        if (interactZones != null)
         {
-            if (interactZones[i] != null)
-                interactZones[i].SetPromptSource(this);
+            for (int i = 0; i < interactZones.Length; i++)
+            {
+                if (interactZones[i] != null)
+                    interactZones[i].SetPromptSource(this);
+            }
         }
+
+        navMeshObstacle = GetComponent<NavMeshObstacle>();
+        if (navMeshObstacle == null)
+            navMeshObstacle = gameObject.AddComponent<NavMeshObstacle>();
+
+        SetNavMeshBlocked(true);
     }
 
     void Start()
@@ -83,6 +91,7 @@ public class SlidingDoor : MonoBehaviour, IInteractPromptSource
         }
 
         PlaySound(openSound);
+        SetNavMeshBlocked(false);
 
         // หากประตูกำลังทำงานอยู่ (เช่น กำลังเลื่อนปิด) ให้หยุดคำสั่งเดิมทันที
         if (doorSequenceCoroutine != null)
@@ -114,6 +123,17 @@ public class SlidingDoor : MonoBehaviour, IInteractPromptSource
             yield return null;
         }
         transform.position = closedPosition; // วางให้เป๊ะ
+        SetNavMeshBlocked(true);
+    }
+
+    private void SetNavMeshBlocked(bool blocked)
+    {
+        if (navMeshObstacle == null)
+            return;
+
+        navMeshObstacle.carving = true;
+        navMeshObstacle.carveOnlyStationary = false;
+        navMeshObstacle.enabled = blocked;
     }
 
     // เล่นผ่านกลุ่ม SFX ของ AudioManager (ถ้าไม่มี AudioManager ใช้ PlayClipAtPoint แทน)
