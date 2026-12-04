@@ -198,6 +198,7 @@ public class PersistentInventory : MonoBehaviour
 
 #if UNITY_EDITOR
     // เมนูทดสอบ: ล้างเซฟคลัง / X-Gear
+    // ใช้ได้ทั้งตอนหยุดและตอน Play: ตอน Play ต้องล้างคลังที่อยู่ในหน่วยความจำด้วย ไม่งั้นตอนออก Play จะ Save ของเดิมกลับมา
     [UnityEditor.MenuItem("Tools/Paralate/Reset Inventory + Loadout Save")]
     private static void EditorReset()
     {
@@ -206,8 +207,17 @@ public class PersistentInventory : MonoBehaviour
         PickupSystem.ResetSave();
         GameLog.ResetSave();
         CommandBook.ResetSave();
+        InfraredGauge.ResetSave();
+
+        // ตอน Play: โหลดคลังใหม่เหมือนเล่นครั้งแรก (เหลือกระสุนตั้งต้น) แล้วแจ้ง UI / Passive ให้รีเฟรช
+        if (Application.isPlaying && Instance != null)
+        {
+            Instance.Load();
+            OnChanged?.Invoke();
+        }
+
         PlayerPrefs.Save();
-        Debug.Log("Reset inventory / X-Gear save แล้ว");
+        Debug.Log("Reset inventory / X-Gear / Infrared save แล้ว");
     }
 
     [UnityEditor.MenuItem("Tools/Paralate/Give Test Items")]
@@ -223,6 +233,8 @@ public class PersistentInventory : MonoBehaviour
         Instance.Add(ItemCatalog.Metal, 30);
         Instance.Add(ItemCatalog.ChipFleetFoot, 1);
         Instance.Add(ItemCatalog.ChipInvisible, 1);
+        Instance.Add(ItemCatalog.ChipInfrared, 1);
+        Instance.Add(ItemCatalog.ChipTearsDrop, 1);
         Instance.Add(ItemCatalog.MapHideOut, 1);
         Instance.Add(ItemCatalog.Medkit, 3);
         Instance.Add(ItemCatalog.XGearCell, 2);
@@ -230,7 +242,7 @@ public class PersistentInventory : MonoBehaviour
         Instance.Add(ItemCatalog.WeaponSniper, 1);
         Instance.Add(ItemCatalog.WeaponAk, 1);
 
-        foreach (string id in new[] { ItemCatalog.Medkit, ItemCatalog.XGearCell, ItemCatalog.WeaponUsp, ItemCatalog.WeaponSniper, ItemCatalog.WeaponAk })
+        foreach (string id in new[] { ItemCatalog.ChipInvisible, ItemCatalog.ChipTearsDrop, ItemCatalog.Medkit, ItemCatalog.XGearCell, ItemCatalog.WeaponUsp, ItemCatalog.WeaponSniper, ItemCatalog.WeaponAk })
             CommandBook.LearnFromItem(id);
     }
 #endif

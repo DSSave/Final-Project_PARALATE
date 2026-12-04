@@ -121,12 +121,15 @@ public class EyeWideController : MonoBehaviour
 
         eyeCamera.Priority.Value = cameraPriority;
         controller.SetMovementLocked(this, true);
+        controller.SetAimBlocked(this, true); // คลิกขวาใน Eye Wide = Infrared (InfraredVision) ไม่ใช่เล็งปืน
 
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
 
         SfxLibrary.Play("eyewide_on");
-        HudToast.Show("EYE WIDE  —  Scroll to zoom  •  T to exit", 2.5f);
+        HudToast.Show(InfraredGauge.Unlocked
+            ? "EYE WIDE  —  Scroll to zoom  •  Right Click: Infrared  •  T to exit"
+            : "EYE WIDE  —  Scroll to zoom  •  T to exit", 2.5f);
     }
 
     private void Exit()
@@ -143,7 +146,10 @@ public class EyeWideController : MonoBehaviour
             zoomSource.Stop();
 
         if (controller != null)
+        {
             controller.SetMovementLocked(this, false);
+            controller.SetAimBlocked(this, false);
+        }
 
         // กลับสู่โหมดเมาส์ของตอนเล่น (เหมือน TopDownPlayerController.Start)
         Cursor.visible = false;

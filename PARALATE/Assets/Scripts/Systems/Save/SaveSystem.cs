@@ -32,6 +32,7 @@ public static class SaveSystem
         public float yaw;
         public float health;
         public int xgearCharges;
+        public float infrared = -1f; // หลอด Infrared 0–1 (-1 = เซฟเก่าก่อนมีหลอดนี้)
         public List<Entry> inventory = new List<Entry>();
         public List<Entry> run = new List<Entry>();
         public List<int> keycards = new List<int>();
@@ -117,6 +118,7 @@ public static class SaveSystem
 
         XGearSystem gear = player.GetComponent<XGearSystem>();
         data.xgearCharges = gear != null ? gear.Charges : 0;
+        data.infrared = InfraredGauge.Fraction;
 
         if (PersistentInventory.Instance != null)
             foreach (KeyValuePair<string, int> pair in PersistentInventory.Instance.Snapshot())
@@ -182,7 +184,8 @@ public static class SaveSystem
 
         Debug.Log($"[Load] โหลดช่อง {slot + 1} (Scene {data.scene}, บันทึกเมื่อ {data.savedAt}): {PathOf(slot)}");
 
-        // ของที่ไม่ผูกกับ Scene: คืนค่าทันที
+        // ของที่ไม่ผูกกับ Scene: คืนค่าทันที (หลอด Infrared ก่อนคลัง: กันระบบ "ได้ชิปครั้งแรก = เต็ม" ทับค่าจากเซฟ)
+        InfraredGauge.RestoreFromSave(data.infrared);
         PersistentInventory.Instance?.ReplaceAll(ToPairs(data.inventory));
         RunInventory.Instance?.ReplaceAll(ToPairs(data.run));
         CommandBook.SetLearned(data.commands);

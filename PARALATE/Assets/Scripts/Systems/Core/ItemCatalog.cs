@@ -63,6 +63,8 @@ public static class ItemCatalog
     public const string AmmoSniper = "ammo_sniper";
     public const string ChipFleetFoot = "chip_fleetfoot";
     public const string ChipInvisible = "chip_invisible";
+    public const string ChipInfrared = "chip_infrared";
+    public const string ChipTearsDrop = "chip_tearsdrop";
     public const string MapHideOut = "map_hideout";
     public const string Medkit = "medkit";
     public const string XGearCell = "xgear_cell";
@@ -93,6 +95,12 @@ public static class ItemCatalog
         Add(ChipInvisible, "Active Chip : Invisible",
             "Active. Become invisible for 5 seconds. Enemies cannot detect you by sight.\nCall it with its Command, then Left Click with X-Gear. Each use costs 1 X-Gear charge.",
             ItemCategory.ActiveChip, new Color(0.35f, 0.7f, 1f));
+        Add(ChipInfrared, "Passive Chip : Infrared",
+            "Passive. In Eye Wide (T), Right Click to toggle Infrared: see enemies and cameras through walls.\nDrains the Infrared gauge while on. The gauge is full the first time you get this chip.",
+            ItemCategory.PassiveChip, new Color(1f, 0.45f, 0.15f));
+        Add(ChipTearsDrop, "Active Chip : TearsDrop",
+            "Active. Refills the Infrared gauge.\nCall it with its Command, then Left Click with X-Gear. Each use costs 1 X-Gear charge.",
+            ItemCategory.ActiveChip, new Color(0.45f, 0.85f, 1f));
 
         // Map Chip: เข้าโซน (MapArea) ที่มีชิปของโซนนั้น = Minimap ขึ้นเอง
         Add(MapHideOut, "Map Data : HideOut", "Shows the HideOut minimap, including enemies, while you are inside it.", ItemCategory.MapData, new Color(0.9f, 0.5f, 0.9f));

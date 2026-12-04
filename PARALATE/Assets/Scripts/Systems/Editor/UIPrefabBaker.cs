@@ -23,6 +23,7 @@ public static class UIPrefabBaker
         (ScopeOverlayView.PrefabName, () => ScopeOverlayView.BuildDefault()),
         (SceneFaderView.PrefabName, () => SceneFaderView.BuildDefault()),
         (AlertIndicatorView.PrefabName, () => AlertIndicatorView.BuildDefault()),
+        (InfraredHudView.PrefabName, () => InfraredHudView.BuildDefault()),
     };
 
     [MenuItem("Tools/Paralate/UI/Create Missing UI Prefabs")]

@@ -54,8 +54,8 @@ Unity 6000.5 · URP 17.5 (ย้ายจาก HDRP แล้ว) · Cinemachin
 - **UI**: ผู้ใช้ต้องปรับหน้าตาใน Editor ได้เสมอ → หน้าต่างใหม่ให้ทำเป็น View + Prefab ใน `Assets/Resources/UI/`
   - View (`Systems/UI/Views/*View.cs`) = ช่องอ้างอิงปุ่ม/ข้อความ + `BuildDefault()` หน้าตาเริ่มต้น; สคริปต์การทำงานเรียก `UIPrefabs.Spawn` แล้วเติมข้อมูล/ผูกปุ่ม
   - รายการที่ซ้ำใช้ Template (วัตถุที่ปิดไว้ใน Prefab) + `UIPrefabs.Clone`
-  - Prefab ปัจจุบัน: WeaponHUD, CommandLine, PauseMenu, SaveSlots, ScopeOverlay, SceneFader, AlertIndicator (สร้าง/รีเซ็ตที่ Tools > Paralate > UI)
-  - WeaponHUD, PauseMenu, CommandLine, SaveSlots และ ScopeOverlay วางซ้อน (Nested Prefab) อยู่ใน `Prefabs/UI/MainHUD` สคริปต์ใช้ตัวใน Scene ก่อน ไม่มีค่อย Spawn (SceneFader อยู่ข้าม Scene จึงโหลดจาก Resources/UI เอง ไม่อยู่ใน MainHUD)
+  - Prefab ปัจจุบัน: WeaponHUD, CommandLine, PauseMenu, SaveSlots, ScopeOverlay, SceneFader, AlertIndicator, InfraredHUD (สร้าง/รีเซ็ตที่ Tools > Paralate > UI)
+  - WeaponHUD, PauseMenu, CommandLine, SaveSlots, ScopeOverlay และ InfraredHUD (ลูกตัวแรก = วาดใต้ HUD อื่น) วางซ้อน (Nested Prefab) อยู่ใน `Prefabs/UI/MainHUD` สคริปต์ใช้ตัวใน Scene ก่อน ไม่มีค่อย Spawn (SceneFader อยู่ข้าม Scene จึงโหลดจาก Resources/UI เอง ไม่อยู่ใน MainHUD)
   - ห้าม Rebuild ทับ Prefab ที่ผู้ใช้แก้แล้วโดยไม่ถาม; MonoBehaviour ใน Prefab ต้องอยู่ไฟล์ชื่อเดียวกับคลาส
   - หน้าที่ยังสร้างด้วยโค้ดล้วน (`UIBuilder`): HudToast (`HudToast.Enabled = false` ปิดทั้งเกม), XGearHUD (เฉพาะ Scene ที่ไม่มี MainHUD), เป้า TPS สำรอง (ใช้เมื่อช่อง crosshair ของ PlayerTpsCameraRig ว่าง)
 - **Press Any Button**: Scene แยก `PressAnyButton` (Scene แรกใน Build, ชื่ออยู่ที่ SceneFlow > Title) `PressAnyButtonScreen.loadMainMenuScene` = กดแล้วโหลด MainMenu ผ่าน LevelManager
@@ -99,6 +99,10 @@ Unity 6000.5 · URP 17.5 (ย้ายจาก HDRP แล้ว) · Cinemachin
 - **Takedown** (`KnockoutSystem`): F = Strangle → F แทงคอ (ศพนอนพื้น) / Ctrl ค้าง `EnemyHealth.chokeHoldSeconds` (ร่างหาย)
   - Animator Trigger: ผู้เล่น Strangle/StabKill/Choke/StrangleRelease, ศัตรู Strangled/StabbedDeath/Choked (ยังไม่มีคลิป)
 - **X-Gear (Universal)**: ชิปทุกชิ้นอยู่ในคลัง (ไม่มีการติดตั้ง/Installer แล้ว) — Passive ได้ผลซ้อนตามจำนวน, Active เรียกด้วย Command แล้วคลิกซ้าย (ใช้ Charge), Map Chip = `MapArea` (กล่องโซนในฉาก id `map_*`) เข้าโซนที่มีชิป Minimap ขึ้นเอง
+  - **Infrared** (Passive `chip_infrared`): ใน Eye Wide คลิกขวา (action `Aiming`) เปิด/ปิด → ศัตรู/SecurityCamera ทะลุกำแพง หลอดลดระหว่างเปิด หมด = ปิดเอง
+    หลอด `InfraredGauge` (สัดส่วน 0–1, PlayerPrefs + เซฟ `infrared`) ได้ชิปครั้งแรก = เต็ม / ค่าสูงสุด-ความเร็วลด-สี อยู่ที่ `InfraredVision` บนวัตถุ EyeWide (PlayerSystems เพิ่มให้ถ้าไม่มี)
+    วาดด้วย `InfraredRenderer` (EnqueuePass ผ่าน beginCameraRendering ไม่ต้องแก้ Renderer Asset) + Shader `Resources/Shaders/InfraredXRay` / หน้าตา `Resources/UI/InfraredHUD`
+  - **TearsDrop** (Active `chip_tearsdrop`, สูตร ↑↑↓↓→ ใน `Items/Chip_TearsDrop.asset`): ใช้ 1 Charge เติมหลอด Infrared เต็ม (หลอดเต็ม/ไม่มีชิป Infrared = ไม่เสีย Charge)
 - **Safe Room** (`SafeRoom`): Medkit/X-Gear Cell; กล้องอยู่ใน `SafeRoom/SafeRoomCameras`
 
 ## Art & Level Design

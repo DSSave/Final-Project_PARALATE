@@ -181,12 +181,35 @@ public class XGearSystem : MonoBehaviour
             return false;
         }
 
+        // TearsDrop: เช็กก่อนหัก Charge (ใช้ไม่ได้ = ไม่เสีย Charge)
+        if (loadedChip == ItemCatalog.ChipTearsDrop)
+        {
+            if (!InfraredGauge.Unlocked)
+            {
+                SfxLibrary.Play("empty_click");
+                HudToast.Show("TearsDrop needs Passive Chip : Infrared");
+                return false;
+            }
+
+            if (InfraredGauge.IsFull)
+            {
+                SfxLibrary.Play("empty_click");
+                HudToast.Show("Infrared gauge already full");
+                return false;
+            }
+        }
+
         charges--;
 
         if (loadedChip == ItemCatalog.ChipInvisible)
         {
             invisibleUntil = Time.time + invisibleDuration;
             SetInvisible(true);
+        }
+        else if (loadedChip == ItemCatalog.ChipTearsDrop)
+        {
+            InfraredGauge.Refill(); // หลอด Infrared เต็ม (HUD ของ Infrared ขึ้นค้างชั่วครู่เอง)
+            HudToast.Show("Infrared refilled");
         }
 
         SfxLibrary.Play("xgear_activate");
@@ -340,12 +363,17 @@ public static class PlayerSystems
 
         // Eye Wide อยู่บนวัตถุลูกชื่อ "EyeWide" ตัวเดียว: ถ้าใน Prefab/Scene วางไว้แล้ว (ปรับค่าใน Inspector ได้) ใช้ตัวนั้น
         // ถ้ายังไม่มีค่อยสร้างให้ จึงไม่มีทางเกิดสองตัวซ้อนกัน
-        if (go.GetComponentInChildren<EyeWideController>(true) == null)
+        EyeWideController eyeWide = go.GetComponentInChildren<EyeWideController>(true);
+        if (eyeWide == null)
         {
-            GameObject eyeWide = new GameObject("EyeWide");
-            eyeWide.transform.SetParent(go.transform, false);
-            eyeWide.AddComponent<EyeWideController>();
+            GameObject eyeWideObject = new GameObject("EyeWide");
+            eyeWideObject.transform.SetParent(go.transform, false);
+            eyeWide = eyeWideObject.AddComponent<EyeWideController>();
         }
+
+        // Infrared อยู่บนวัตถุเดียวกับ Eye Wide (ใส่ใน Prefab ไว้แล้ว = ใช้ค่าใน Inspector)
+        if (eyeWide.GetComponent<InfraredVision>() == null)
+            eyeWide.gameObject.AddComponent<InfraredVision>();
 
         PauseMenuUI.EnsureInScene(player);
     }
